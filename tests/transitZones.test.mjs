@@ -30,8 +30,8 @@ describe("SAFAR Statutory Vehicle Operational Zones & Corridor Profiles", () => 
     assert.ok(eligible.includes("auto"), "Auto Rickshaw must be eligible in Jammu Intracity");
     assert.ok(eligible.includes("e-auto"), "E-Auto must be eligible in Jammu Intracity");
     assert.ok(eligible.includes("e-rickshaw"), "E-Rickshaw must be eligible in Jammu Intracity");
-    assert.ok(eligible.includes("taxi"), "Private Taxi (Sedan) must be eligible in Jammu Intracity");
-    assert.ok(eligible.includes("suv-taxi"), "Private Taxi (SUV) must be eligible in Jammu Intracity");
+    assert.ok(eligible.includes("taxi-sedan"), "Private Taxi (Sedan) must be eligible in Jammu Intracity");
+    assert.ok(eligible.includes("taxi-suv"), "Private Taxi (SUV) must be eligible in Jammu Intracity");
     assert.ok(eligible.includes("force-traveler"), "Force Traveler must be eligible in Jammu Intracity");
     assert.equal(eligible.length, 7, "Exactly 7 vehicles must be eligible in Jammu Intracity");
 
@@ -55,8 +55,8 @@ describe("SAFAR Statutory Vehicle Operational Zones & Corridor Profiles", () => 
     assert.ok(eligible.includes("auto"), "Auto Rickshaw must be eligible in Srinagar Intracity");
     assert.ok(eligible.includes("e-auto"), "E-Auto must be eligible in Srinagar Intracity");
     assert.ok(eligible.includes("e-rickshaw"), "E-Rickshaw must be eligible in Srinagar Intracity");
-    assert.ok(eligible.includes("taxi"), "Private Taxi (Sedan) must be eligible in Srinagar Intracity");
-    assert.ok(eligible.includes("suv-taxi"), "Private Taxi (SUV) must be eligible in Srinagar Intracity");
+    assert.ok(eligible.includes("taxi-sedan"), "Private Taxi (Sedan) must be eligible in Srinagar Intracity");
+    assert.ok(eligible.includes("taxi-suv"), "Private Taxi (SUV) must be eligible in Srinagar Intracity");
     assert.ok(eligible.includes("force-traveler"), "Force Traveler must be eligible in Srinagar Intracity");
     assert.equal(eligible.length, 6, "Exactly 6 vehicles must be eligible in Srinagar Intracity");
 
@@ -81,8 +81,8 @@ describe("SAFAR Statutory Vehicle Operational Zones & Corridor Profiles", () => 
     assert.ok(eligible.includes("mini-bus"), "Mini Bus must be eligible in Kashmir Intercity");
     assert.ok(eligible.includes("private-bus"), "Private Bus must be eligible in Kashmir Intercity");
     assert.ok(eligible.includes("tata-magic"), "Tata Magic must be eligible in Kashmir Intercity");
-    assert.ok(eligible.includes("taxi"), "Standard Taxi must be eligible in Kashmir Intercity");
-    assert.ok(eligible.includes("suv-taxi"), "SUV Taxi must be eligible in Kashmir Intercity");
+    assert.ok(eligible.includes("taxi-sedan"), "Standard Taxi must be eligible in Kashmir Intercity");
+    assert.ok(eligible.includes("taxi-suv"), "SUV Taxi must be eligible in Kashmir Intercity");
     assert.ok(eligible.includes("force-traveler"), "Force Traveler must be eligible in Kashmir Intercity");
     assert.equal(eligible.length, 7, "Exactly 7 vehicles must be eligible in Kashmir Intercity");
 
@@ -151,8 +151,8 @@ describe("SAFAR Statutory Vehicle Operational Zones & Corridor Profiles", () => 
     assert.ok(eligible.includes("mini-bus"), "Matador / Mini Bus must be eligible on Jammu-Srinagar corridor");
     assert.ok(eligible.includes("private-bus"), "Private Bus must be eligible on Jammu-Srinagar corridor");
     assert.ok(eligible.includes("tata-magic"), "Tata Magic must be eligible on Jammu-Srinagar corridor");
-    assert.ok(eligible.includes("taxi"), "Private Taxi (Sedan) must be eligible on Jammu-Srinagar corridor");
-    assert.ok(eligible.includes("suv-taxi"), "Private Taxi (SUV) must be eligible on Jammu-Srinagar corridor");
+    assert.ok(eligible.includes("taxi-sedan"), "Private Taxi (Sedan) must be eligible on Jammu-Srinagar corridor");
+    assert.ok(eligible.includes("taxi-suv"), "Private Taxi (SUV) must be eligible on Jammu-Srinagar corridor");
     assert.ok(eligible.includes("force-traveler"), "Force Traveler must be eligible on Jammu-Srinagar corridor");
     assert.equal(eligible.length, 7, "Exactly 7 vehicle categories must be eligible on Jammu-Srinagar highway");
 

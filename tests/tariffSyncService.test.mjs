@@ -1,11 +1,33 @@
 /**
  * SAFAR — TariffSyncService Integration & Lifecycle Tests
- * Validates synchronous Promise deduplication, offline fallback, and clean timer disposal.
+ * Validates synchronous Promise deduplication, offline/corrupt/expired cache handling,
+ * precedence/verification protection, and clean timer disposal.
  */
 
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { createTariffSyncService } from '../src/services/tariffSyncService.js';
+
+const canonicalTariffs = JSON.parse(
+  readFileSync(new URL('../public/data/tariffs.json', import.meta.url), 'utf-8')
+);
+
+function createVerifiedSchedule(overrides = {}) {
+  const schedule = structuredClone(canonicalTariffs);
+  schedule.activeScheduleId = 'SO-VERIFIED-2026';
+  schedule.effectiveFrom = '2026-05-01T00:00:00Z';
+  schedule.tariffs['e-rickshaw'] = {
+    ...schedule.tariffs['e-rickshaw'],
+    verificationStatus: 'verified',
+    officialSourceUrl: 'https://law.jk.gov.in/LnJNotSRO_SO.php',
+    scheduleReference: 'Schedule I, Item 1',
+    verifiedBy: 'qa-reviewer',
+    verifiedAt: '2026-05-02T10:00:00Z',
+    sourceFileHash: 'sha256:test'
+  };
+  return { ...schedule, ...overrides };
+}
 
 function createMockStorage(initialData = {}) {
   const store = new Map(Object.entries(initialData));
@@ -20,19 +42,16 @@ function createMockStorage(initialData = {}) {
 test('TariffSyncService — Contract & Lifecycle Verification', async (t) => {
   await t.test('Promise deduplication: concurrent sync() calls return the identical Promise reference', () => {
     const mockStorage = createMockStorage();
-    let fetchCount = 0;
-
-    // Mock global fetch
     const originalFetch = globalThis.fetch;
-    globalThis.fetch = () => {
-      fetchCount++;
-      return new Promise((resolve) => setTimeout(() => {
-        resolve({
-          ok: true,
-          json: async () => ({})
-        });
-      }, 50));
-    };
+    globalThis.fetch = () =>
+      new Promise((resolve) =>
+        setTimeout(() => {
+          resolve({
+            ok: true,
+            json: async () => ({})
+          });
+        }, 50)
+      );
 
     const service = createTariffSyncService({
       storage: mockStorage,
@@ -42,8 +61,6 @@ test('TariffSyncService — Contract & Lifecycle Verification', async (t) => {
     try {
       const p1 = service.sync();
       const p2 = service.sync();
-
-      // P0 requirement: synchronous return of exact same Promise instance
       assert.equal(p1, p2, 'Concurrent sync() invocations must return the exact same Promise instance');
     } finally {
       service.dispose();
@@ -54,10 +71,7 @@ test('TariffSyncService — Contract & Lifecycle Verification', async (t) => {
   await t.test('Clean lifecycle: dispose() halts retry timers and clears subscriptions', () => {
     let timerCleared = false;
     const fakeScheduler = {
-      setTimeout: (fn, ms) => {
-        const id = setTimeout(fn, ms);
-        return id;
-      },
+      setTimeout: (fn, ms) => setTimeout(fn, ms),
       clearTimeout: (id) => {
         timerCleared = true;
         clearTimeout(id);
@@ -75,22 +89,69 @@ test('TariffSyncService — Contract & Lifecycle Verification', async (t) => {
     assert.equal(timerCleared, true, 'dispose() must clear pending retry timers');
   });
 
-  await t.test('Cache fallback: loads valid schedule from storage on startup', async () => {
-    const { readFileSync } = await import('node:fs');
-    const canonicalTariffs = JSON.parse(
-      readFileSync(new URL('../public/data/tariffs.json', import.meta.url), 'utf-8')
-    );
-
+  await t.test('Cache fallback: loads valid schedule from storage on startup', () => {
     const mockStorage = createMockStorage({
-      'safar_tariff_schedule_v1': JSON.stringify(canonicalTariffs)
+      safar_tariff_schedule_v1: JSON.stringify(canonicalTariffs)
     });
 
     const service = createTariffSyncService({ storage: mockStorage });
     const snapshot = service.getSnapshot();
 
     assert.equal(snapshot.dataFreshness, 'CACHE_FRESH');
-    assert.equal(snapshot.activeScheduleId, 'SO-126-2026');
+    assert.equal(snapshot.activeScheduleId, canonicalTariffs.activeScheduleId);
     assert.notEqual(snapshot.tariffs, null);
     service.dispose();
+  });
+
+  await t.test('Corrupt cache is ignored safely and defaults to NO_DATA', () => {
+    const mockStorage = createMockStorage({
+      safar_tariff_schedule_v1: '{invalid-json'
+    });
+
+    const service = createTariffSyncService({ storage: mockStorage });
+    const snapshot = service.getSnapshot();
+
+    assert.equal(snapshot.dataFreshness, 'NO_DATA');
+    assert.equal(snapshot.tariffs, null);
+    service.dispose();
+  });
+
+  await t.test('Expired cached schedule is flagged as CACHE_STALE', () => {
+    const expired = structuredClone(canonicalTariffs);
+    expired.validUntil = '2020-01-01T00:00:00Z';
+
+    const mockStorage = createMockStorage({
+      safar_tariff_schedule_v1: JSON.stringify(expired)
+    });
+
+    const service = createTariffSyncService({ storage: mockStorage });
+    const snapshot = service.getSnapshot();
+
+    assert.equal(snapshot.dataFreshness, 'CACHE_STALE');
+    service.dispose();
+  });
+
+  await t.test('Incoming unverified schedule cannot overwrite an active verified schedule', async () => {
+    const verified = createVerifiedSchedule();
+    const mockStorage = createMockStorage({
+      safar_tariff_schedule_v1: JSON.stringify(verified)
+    });
+
+    const originalFetch = globalThis.fetch;
+    globalThis.fetch = async () => ({
+      ok: true,
+      headers: { get: () => '"new-etag"' },
+      json: async () => canonicalTariffs
+    });
+
+    const service = createTariffSyncService({ storage: mockStorage });
+    try {
+      const result = await service.sync(true);
+      assert.equal(result.activeScheduleId, 'SO-VERIFIED-2026');
+      assert.ok(result.error && result.error.includes('Rejected unverified tariff schedule'));
+    } finally {
+      service.dispose();
+      globalThis.fetch = originalFetch;
+    }
   });
 });

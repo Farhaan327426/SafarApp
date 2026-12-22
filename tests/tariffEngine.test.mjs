@@ -1,26 +1,31 @@
 /**
- * SAFAR — Tariff Engine & Validator Integration Tests
- * Validates canonical tariffs.json against schema, negative contract cases, and comparator logic.
+ * SAFAR — Tariff Engine, Provenance Verification & Validator Tests
+ * Validates canonical tariffs.json, fail-closed verification rules, and comparator logic.
  */
 
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { validateTariffSchedule } from '../src/services/tariffValidator.js';
+import {
+  validateTariffSchedule,
+  verifyTariffEntry,
+  countVerifiedTariffs
+} from '../src/services/tariffValidator.js';
 import { compareTariffSchedules, resolvePrecedence } from '../src/services/tariffComparator.js';
+import { getVehicleReconciliationSheet } from '../src/data/vehicleRegistry.js';
 
 const canonicalTariffs = JSON.parse(
   readFileSync(new URL('../public/data/tariffs.json', import.meta.url), 'utf-8')
 );
 
 test('Tariff Schedule Schema & Data Integrity', async (t) => {
-  await t.test('Canonical public/data/tariffs.json passes validation cleanly', () => {
+  await t.test('Canonical public/data/tariffs.json passes schema validation cleanly', () => {
     const result = validateTariffSchedule(canonicalTariffs);
     assert.equal(result.isValid, true, `Validation failed: ${result.errors.join(', ')}`);
     assert.equal(result.errors.length, 0);
   });
 
-  await t.test('All 11 canonical vehicles are present with INR currency and provenance', () => {
+  await t.test('All 11 canonical vehicles are present and default to needs_review until PDF verified', () => {
     const expected = [
       'e-rickshaw',
       'e-auto',
@@ -39,11 +44,30 @@ test('Tariff Schedule Schema & Data Integrity', async (t) => {
       const entry = canonicalTariffs.tariffs[vId];
       assert.ok(entry, `Missing vehicle: ${vId}`);
       assert.equal(entry.currency, 'INR');
+      assert.equal(entry.verificationStatus, 'needs_review', `${vId} must be needs_review until Gazette PDF verified`);
       assert.ok(entry.provenance, `Missing provenance for: ${vId}`);
-      assert.ok(typeof entry.provenance.calculationBasis === 'string');
-      assert.ok(typeof entry.provenance.sourceReference === 'string');
-      assert.ok(typeof entry.provenance.absoluteFareSource === 'string');
     }
+
+    assert.equal(countVerifiedTariffs(canonicalTariffs.tariffs), 0);
+  });
+
+  await t.test('Reconciliation sheet covers all 11 canonical categories cleanly', () => {
+    const sheet = getVehicleReconciliationSheet(canonicalTariffs.tariffs);
+    assert.equal(sheet.length, 11);
+    for (const row of sheet) {
+      assert.equal(row.publicStatus, 'needs_review');
+      assert.ok(row.legalCategory.length > 0);
+      assert.ok(row.serviceModel.length > 0);
+    }
+  });
+
+  await t.test('Validator rejects verified entries missing official source URL or citations', () => {
+    const invalidVerified = structuredClone(canonicalTariffs);
+    invalidVerified.tariffs['e-auto'].verificationStatus = 'verified';
+
+    const res = validateTariffSchedule(invalidVerified);
+    assert.equal(res.isValid, false);
+    assert.ok(res.errors.some((e) => e.includes('marked verified but failed verification check')));
   });
 
   await t.test('Validator catches invalid calculation models and negative rates', () => {
@@ -65,6 +89,62 @@ test('Tariff Schedule Schema & Data Integrity', async (t) => {
   });
 });
 
+test('Runtime Tariff Verification Gate (Fail-Closed)', async (t) => {
+  const verifiedTemplate = {
+    calculationType: 'FIRST_KM_PLUS_SUBSEQUENT',
+    currency: 'INR',
+    firstKm: 25,
+    subsequentKm: 20,
+    verificationStatus: 'verified',
+    serviceModel: 'contract_carriage',
+    chargeBasis: 'first_km_plus_subsequent',
+    applicableCategoryLabel: 'E-Auto Rickshaw',
+    applicableGeography: ['Kashmir', 'Jammu'],
+    notificationNumber: 'S.O. 126',
+    notificationDate: '2026-04-29',
+    officialSourceUrl: 'https://law.jk.gov.in/LnJNotSRO_SO.php',
+    scheduleReference: 'Schedule I, Para 2',
+    effectiveFrom: '2026-05-01T00:00:00Z',
+    effectiveTo: null,
+    verifiedBy: 'qa-reviewer',
+    verifiedAt: '2026-05-02T10:00:00Z',
+    sourceFileHash: 'sha256:abc123'
+  };
+
+  await t.test('Accepts complete verified entry within effective period and geography scope', () => {
+    const res = verifyTariffEntry(verifiedTemplate, {
+      asOfDate: new Date('2026-06-01T00:00:00Z'),
+      geography: 'Kashmir'
+    });
+    assert.equal(res.isVerified, true);
+  });
+
+  await t.test('Rejects draft, needs_review, superseded, and rejected entries', () => {
+    for (const status of ['draft', 'needs_review', 'superseded', 'rejected']) {
+      const candidate = { ...verifiedTemplate, verificationStatus: status };
+      const res = verifyTariffEntry(candidate, { asOfDate: new Date('2026-06-01T00:00:00Z') });
+      assert.equal(res.isVerified, false, `Status ${status} must fail closed`);
+    }
+  });
+
+  await t.test('Rejects expired tariff after effectiveTo date', () => {
+    const expired = { ...verifiedTemplate, effectiveTo: '2026-05-15T00:00:00Z' };
+    const res = verifyTariffEntry(expired, { asOfDate: new Date('2026-06-01T00:00:00Z') });
+    assert.equal(res.isVerified, false);
+    assert.equal(res.reasonCode, 'TARIFF_EXPIRED');
+  });
+
+  await t.test('Rejects out-of-scope geography', () => {
+    const jammuOnly = { ...verifiedTemplate, applicableGeography: ['Jammu'] };
+    const res = verifyTariffEntry(jammuOnly, {
+      asOfDate: new Date('2026-06-01T00:00:00Z'),
+      geography: 'Kashmir'
+    });
+    assert.equal(res.isVerified, false);
+    assert.equal(res.reasonCode, 'OUT_OF_GEOGRAPHY_SCOPE');
+  });
+});
+
 test('Tariff Comparator & Precedence Resolution', async (t) => {
   const baseSchedule = structuredClone(canonicalTariffs);
   const amendedSchedule = structuredClone(canonicalTariffs);
@@ -78,25 +158,24 @@ test('Tariff Comparator & Precedence Resolution', async (t) => {
     assert.equal(precedence, 'INCOMING_SUPERSEDES');
   });
 
-  await t.test('Comparator detects CALCULATION_MODEL_CHANGED when rate structure changes', () => {
+  await t.test('Comparator detects CALCULATION_MODEL_CHANGED and TERRAIN_RATE changes', () => {
     const structuralChangeSchedule = structuredClone(canonicalTariffs);
     structuralChangeSchedule.tariffs['taxi-sedan'] = {
+      ...canonicalTariffs.tariffs['taxi-sedan'],
       calculationType: 'MIN_PLUS_PER_KM',
-      currency: 'INR',
       minFare: 120,
-      perKm: 18,
-      derivation: {
-        legalBasis: 'S.O. 126 of 2026',
-        baseline: 'SRO-97 dated 19 March 2021',
-        adjustment: '18%',
-        absoluteRateSource: 'TC_ORDER'
-      }
+      perKm: 18
     };
+    structuralChangeSchedule.tariffs['private-bus'].ratesByTerrain['kashmir-hill'] = 2.05;
 
     const comparison = compareTariffSchedules(baseSchedule, structuralChangeSchedule);
     const sedanDelta = comparison.deltas['taxi-sedan'];
     assert.equal(sedanDelta.type, 'CALCULATION_MODEL_CHANGED');
     assert.equal(sedanDelta.oldCalculationType, 'BASE_PLUS_PER_KM');
     assert.equal(sedanDelta.newCalculationType, 'MIN_PLUS_PER_KM');
+
+    const busDelta = comparison.deltas['private-bus'];
+    assert.equal(busDelta.status, 'MODIFIED');
+    assert.deepEqual(busDelta.changes['kashmir-hill'], { old: 1.95, new: 2.05 });
   });
 });

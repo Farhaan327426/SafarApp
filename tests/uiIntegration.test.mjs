@@ -1,6 +1,7 @@
 /**
- * SAFAR — React UI & Component Integration Tests
- * Validates OfflineStatusBanner, fare state transitions, and commuter safety guarantees.
+ * SAFAR — React UI, Contact Directory, Reference Slip & Fare Protection Tests
+ * Validates OfflineStatusBanner, fail-closed fare state, non-accusatory dispute comparisons,
+ * source-verified contact classifications, and non-ticket QR reference slip metadata.
  */
 
 import test from 'node:test';
@@ -8,8 +9,16 @@ import assert from 'node:assert/strict';
 import React from 'react';
 import { renderToString } from 'react-dom/server';
 import { OfflineStatusBanner } from '../src/components/OfflineStatusBanner.js';
+import { buildReferenceSlipPayload, SLIP_TITLE } from '../src/services/referenceSlip.js';
 import { useFareCalculator } from '../src/hooks/useFareCalculator.js';
 import { VEHICLE_REGISTRY } from '../src/data/vehicleRegistry.js';
+import { VERIFIED_CONTACTS } from '../src/data/contacts.js';
+import {
+  evaluateFareComparison,
+  buildExternalGrievanceDraft,
+  SAFE_COMPARISON_DISCLAIMER,
+  DRAFT_HANDOFF_NOTICE
+} from '../src/services/disputeChecker.js';
 
 test('UI Integration — OfflineStatusBanner Component', async (t) => {
   await t.test('ONLINE + CACHE_FRESH renders nothing (clean state)', () => {
@@ -33,6 +42,19 @@ test('UI Integration — OfflineStatusBanner Component', async (t) => {
     assert.ok(html.includes('Offline Mode'), 'Must display Offline Mode');
     assert.ok(html.includes('SO-126-2026'), 'Must display active schedule ID');
     assert.ok(html.includes('role="status"'), 'Must have accessible role="status"');
+  });
+
+  await t.test('CACHE_STALE renders stale warning', () => {
+    const html = renderToString(
+      React.createElement(OfflineStatusBanner, {
+        networkCondition: 'ONLINE',
+        dataFreshness: 'CACHE_STALE',
+        activeScheduleId: 'SO-126-2026',
+        onRetry: () => {}
+      })
+    );
+    assert.ok(html.includes('Cached Schedule Stale'));
+    assert.ok(html.includes('Retry'));
   });
 
   await t.test('UNREACHABLE + CACHE_FRESH renders sync warning with retry CTA', () => {
@@ -64,11 +86,25 @@ test('UI Integration — OfflineStatusBanner Component', async (t) => {
 
 test('UI Integration — Fare Calculation State Engine', async (t) => {
   const eAutoOption = VEHICLE_REGISTRY['e-auto'];
-  const eAutoTariff = {
+  const verifiedEAutoTariff = {
     calculationType: 'FIRST_KM_PLUS_SUBSEQUENT',
     currency: 'INR',
     firstKm: 25,
     subsequentKm: 20,
+    verificationStatus: 'verified',
+    serviceModel: 'contract_carriage',
+    chargeBasis: 'first_km_plus_subsequent',
+    applicableCategoryLabel: 'E-Auto Rickshaw',
+    applicableGeography: ['Kashmir', 'Jammu'],
+    notificationNumber: 'S.O. 126',
+    notificationDate: '2026-04-29',
+    officialSourceUrl: 'https://law.jk.gov.in/LnJNotSRO_SO.php',
+    scheduleReference: 'Schedule I, Item 2',
+    effectiveFrom: '2026-05-01T00:00:00Z',
+    effectiveTo: null,
+    verifiedBy: 'qa-reviewer',
+    verifiedAt: '2026-05-02T10:00:00Z',
+    sourceFileHash: 'sha256:test',
     provenance: {
       calculationBasis: 'STATUTORY_FIXED_IN_SO_126',
       sourceReference: 'S.O. 126',
@@ -81,44 +117,136 @@ test('UI Integration — Fare Calculation State Engine', async (t) => {
       vehicle: eAutoOption,
       distance: 10,
       enabled: false,
-      tariffEntry: eAutoTariff
+      tariffEntry: verifiedEAutoTariff
     });
 
-    assert.equal(result.displayFare, null, 'displayFare must strictly be null when not enabled');
+    assert.equal(result.displayFare, null);
     assert.equal(result.fareParts.isViable, false);
   });
 
-  await t.test('FARE_AVAILABLE: calculated fare is computed and exposed', () => {
+  await t.test('FARE_AVAILABLE: calculated fare is computed when tariffEntry is source-verified', () => {
     const result = useFareCalculator({
       vehicle: eAutoOption,
       distance: 10,
       enabled: true,
-      tariffEntry: eAutoTariff,
+      tariffEntry: verifiedEAutoTariff,
       from: 'Lal Chowk',
-      to: 'Hazratbal'
+      to: 'Hazratbal',
+      asOfDate: new Date('2026-06-01T00:00:00Z')
     });
 
-    // 10 km on e-auto: 25 + 9 * 20 = 205
+    assert.equal(result.fareState, 'FARE_AVAILABLE');
     assert.equal(result.displayFare, 205);
     assert.equal(result.fareParts.isViable, true);
+    assert.equal(result.fareParts.isVerifiedTariff, true);
   });
 
-  await t.test('Selected vehicle not eligible: fare hidden, reason displayed, CTA active', () => {
-    // E-rickshaw is restricted from high-distance corridors (> 10 km)
+  await t.test('Selected vehicle not eligible: fare hidden, reason displayed', () => {
     const eRickshawOption = VEHICLE_REGISTRY['e-rickshaw'];
     const result = useFareCalculator({
       vehicle: eRickshawOption,
-      distance: 54, // Srinagar to Baramulla is 54 km (exceeds e-rickshaw 10 km limit)
+      distance: 54,
       from: 'Srinagar',
       to: 'Baramulla',
       enabled: true
     });
 
-    assert.equal(result.displayFare, null, 'Non-viable vehicle must not display a calculated fare');
+    assert.equal(result.displayFare, null);
     assert.equal(result.fareParts.isViable, false);
-    assert.ok(
-      result.fareParts.formulaDesc.includes('No Fare Available'),
-      'Must display commuter advisory reason'
-    );
+    assert.ok(result.fareParts.formulaDesc.includes('No Fare Available'));
+  });
+});
+
+test('P0 Compliance — Contacts, Dispute Comparison, and Reference Slip', async (t) => {
+  await t.test('Contacts directory classifies 1033 as NHAI and 9149473175 as JKRTC enquiry with provenance', () => {
+    for (const contact of VERIFIED_CONTACTS) {
+      assert.ok(contact.organisation.length > 0);
+      assert.ok(contact.purpose.length > 0);
+      assert.ok(contact.sourceUrl.startsWith('https://'));
+      assert.ok(/^\d{4}-\d{2}-\d{2}$/.test(contact.lastVerifiedAt));
+    }
+
+    const nhai = VERIFIED_CONTACTS.find((c) => c.phone === '1033');
+    assert.ok(nhai);
+    assert.equal(nhai.category, 'national_highways');
+    assert.ok(nhai.purpose.includes('NHAI'));
+
+    const jkrtc = VERIFIED_CONTACTS.find((c) => c.phone === '9149473175');
+    assert.ok(jkrtc);
+    assert.equal(jkrtc.category, 'jkrtc');
+    assert.ok(jkrtc.purpose.toLowerCase().includes('jkrtc passenger fare / timetable enquiry'));
+  });
+
+  await t.test('Dispute comparison is non-accusatory and handles missing context safely', () => {
+    const noTariff = evaluateFareComparison({
+      vehicleId: 'mini-bus',
+      vehicleLabel: 'Mini-Bus',
+      verifiedBenchmarkFare: null
+    });
+    assert.equal(noTariff.state, 'no_verified_tariff');
+    assert.equal(noTariff.disclaimer, SAFE_COMPARISON_DISCLAIMER);
+
+    const incomplete = evaluateFareComparison({
+      vehicleId: 'e-auto',
+      vehicleLabel: 'E-Auto',
+      serviceModel: 'contract_carriage',
+      chargeBasis: 'first_km_plus_subsequent',
+      from: 'Lal Chowk',
+      to: 'Hazratbal',
+      travelDate: '',
+      verifiedBenchmarkFare: 205,
+      tariffProvenance: { notificationNumber: 'S.O. 126' },
+      amountDemanded: 250
+    });
+    assert.equal(incomplete.state, 'insufficient_information');
+
+    const diffResult = evaluateFareComparison({
+      vehicleId: 'e-auto',
+      vehicleLabel: 'E-Auto',
+      serviceModel: 'contract_carriage',
+      chargeBasis: 'first_km_plus_subsequent',
+      from: 'Lal Chowk',
+      to: 'Hazratbal',
+      travelDate: '2026-06-01',
+      verifiedBenchmarkFare: 205,
+      tariffProvenance: { notificationNumber: 'S.O. 126' },
+      amountDemanded: 250,
+      demandedCoversBasis: 'per_passenger'
+    });
+    assert.equal(diffResult.state, 'possible_difference');
+    assert.ok(!/illegal|extortion|guilty|violation/i.test(diffResult.headline + diffResult.explanation));
+  });
+
+  await t.test('External draft builder requires explicit notice and minimizes personal data', () => {
+    const draft = buildExternalGrievanceDraft({
+      recipientOrganisation: 'JKRTC Public Grievance Portal',
+      recipientPurpose: 'JKRTC services only',
+      from: 'Jammu',
+      to: 'Katra',
+      vehicleLabel: 'Big Bus',
+      passengerPhone: '9999999999',
+      vehiclePlate: 'JK01AB1234',
+      includePersonalDetails: false,
+      includeVehiclePlate: false
+    });
+
+    assert.equal(draft.notice, DRAFT_HANDOFF_NOTICE);
+    assert.ok(!draft.messageText.includes('9999999999'));
+    assert.ok(!draft.messageText.includes('JK01AB1234'));
+  });
+
+  await t.test('QR reference slip payload carries explicit non-ticket disclaimer', () => {
+    const payloadJson = buildReferenceSlipPayload({
+      origin: 'Lal Chowk',
+      destination: 'Hazratbal',
+      vehicle: 'Mini-Bus (Matador)',
+      passengers: 1,
+      baseFare: null,
+      timestamp: 1757157600000
+    });
+    const parsed = JSON.parse(payloadJson);
+    assert.equal(parsed.notATicket, true);
+    assert.equal(parsed.disclaimer, SLIP_TITLE);
+    assert.equal(parsed.fare, null);
   });
 });
