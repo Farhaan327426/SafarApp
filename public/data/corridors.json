@@ -8,6 +8,8 @@
     "terrain": "valley-plain",
     "tariffTerrain": "kashmir-plain",
     "roadNetworkDistance": 11.5,
+    "distanceSource": "unverified_placeholder",
+    "verified": false,
     "stages": [
       { "stopId": "s1", "stopName": "Lal Chowk", "kmFromSource": 0 },
       { "stopId": "s2", "stopName": "Dalgate", "kmFromSource": 3.2 },
@@ -23,6 +25,8 @@
     "terrain": "valley-plain",
     "tariffTerrain": "kashmir-plain",
     "roadNetworkDistance": 54.0,
+    "distanceSource": "unverified_placeholder",
+    "verified": false,
     "stages": [
       { "stopId": "s1", "stopName": "Batamaloo", "kmFromSource": 0 },
       { "stopId": "s2", "stopName": "Pattan", "kmFromSource": 27.0 },
@@ -38,6 +42,8 @@
     "terrain": "valley-plain",
     "tariffTerrain": "kashmir-plain",
     "roadNetworkDistance": 52.0,
+    "distanceSource": "unverified_placeholder",
+    "verified": false,
     "stages": [
       { "stopId": "s1", "stopName": "Lal Chowk", "kmFromSource": 0 },
       { "stopId": "s2", "stopName": "Pampore", "kmFromSource": 14.0 },
@@ -53,6 +59,8 @@
     "terrain": "sub-hilly",
     "tariffTerrain": "jammu-hill",
     "roadNetworkDistance": 48.0,
+    "distanceSource": "unverified_placeholder",
+    "verified": false,
     "stages": [
       { "stopId": "s1", "stopName": "General Bus Stand", "kmFromSource": 0 },
       { "stopId": "s2", "stopName": "Jhajjar Kotli", "kmFromSource": 30.0 },
@@ -68,6 +76,8 @@
     "terrain": "sub-hilly",
     "tariffTerrain": "jammu-hill",
     "roadNetworkDistance": 66.0,
+    "distanceSource": "unverified_placeholder",
+    "verified": false,
     "stages": [
       { "stopId": "s1", "stopName": "Jammu", "kmFromSource": 0 },
       { "stopId": "s2", "stopName": "Nandni", "kmFromSource": 28.0 },
@@ -83,6 +93,8 @@
     "terrain": "mountain-highway",
     "tariffTerrain": "kashmir-hill",
     "roadNetworkDistance": 51.0,
+    "distanceSource": "unverified_placeholder",
+    "verified": false,
     "stages": [
       { "stopId": "s1", "stopName": "Srinagar", "kmFromSource": 0 },
       { "stopId": "s2", "stopName": "Tangmarg", "kmFromSource": 38.0 },
@@ -98,6 +110,8 @@
     "terrain": "mountain-highway",
     "tariffTerrain": "jammu-hill",
     "roadNetworkDistance": 265.0,
+    "distanceSource": "unverified_placeholder",
+    "verified": false,
     "stages": [
       { "stopId": "s1", "stopName": "Jammu Tawi Station", "kmFromSource": 0 },
       { "stopId": "s2", "stopName": "Ramban", "kmFromSource": 130.0 },
@@ -114,6 +128,8 @@
     "terrain": "mountain-highway",
     "tariffTerrain": "kashmir-hill",
     "roadNetworkDistance": 80.0,
+    "distanceSource": "unverified_placeholder",
+    "verified": false,
     "stages": [
       { "stopId": "s1", "stopName": "Srinagar TRC", "kmFromSource": 0 },
       { "stopId": "s2", "stopName": "Ganderbal", "kmFromSource": 22.0 },
