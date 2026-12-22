@@ -1,16 +1,60 @@
 /**
  * SAFAR — Statutory Fare Calculator Hook
- * Integrates statutory fareEngine with route viability and commuter price modes.
- * Enforces hard-disable contract: returns displayFare: null when enabled is false.
- * Fully supports direct invocation in pure test environments and React component renders.
+ * Integrates verified statutory fareEngine with route viability and commuter price modes.
+ * Enforces fail-closed contract: unverified, missing, expired, or non-viable selections
+ * strictly return displayFare: null with explicit typed FareState.
  */
 
 import React, { useMemo, useState } from 'react';
-import { getVehicleRouteViability } from '../data/transitZones.js';
+import { getVehicleRouteViability, resolveRouteProfile } from '../data/transitZones.js';
 import { calculateStatutoryFare } from '../services/fareEngine.js';
+import { verifyTariffEntry } from '../services/tariffValidator.js';
 
 /**
- * Pure fare computation engine.
+ * Formats charge basis into plain passenger-facing text.
+ * @param {string | undefined} chargeBasis
+ * @param {boolean | undefined} isPerSeat
+ * @param {string} priceMode
+ * @returns {string}
+ */
+function resolveBasisLabel(chargeBasis, isPerSeat, priceMode) {
+  if (chargeBasis === 'whole_vehicle' || (!isPerSeat && chargeBasis !== 'first_km_plus_subsequent')) {
+    return 'Whole-vehicle hire';
+  }
+  if (chargeBasis === 'first_km_plus_subsequent') {
+    return 'First km + subsequent km';
+  }
+  if (chargeBasis === 'stage_slab') {
+    return priceMode === 'full-cab' ? 'Entire vehicle (derived)' : 'Per passenger (stage slab)';
+  }
+  return priceMode === 'full-cab' ? 'Entire vehicle (derived)' : 'Per passenger';
+}
+
+/**
+ * Resolves route division geography for scope verification.
+ * @param {string} from
+ * @param {string} to
+ * @param {string} terrainRegion
+ * @returns {string | undefined}
+ */
+function resolveRouteGeography(from, to, terrainRegion) {
+  if (from?.trim() && to?.trim()) {
+    try {
+      const profile = resolveRouteProfile(from, to);
+      if (profile?.region === 'jammu') return 'Jammu';
+      if (profile?.region === 'kashmir') return 'Kashmir';
+      if (profile?.region === 'both') return 'both';
+    } catch {
+      // Fallback to terrain prefix below
+    }
+  }
+  if (terrainRegion?.startsWith('jammu')) return 'Jammu';
+  if (terrainRegion?.startsWith('kashmir')) return 'Kashmir';
+  return undefined;
+}
+
+/**
+ * Pure fail-closed fare computation engine.
  * @param {Object} params
  * @param {any} [params.vehicle]
  * @param {number|string} [params.distance]
@@ -21,7 +65,9 @@ import { calculateStatutoryFare } from '../services/fareEngine.js';
  * @param {boolean} [params.enabled]
  * @param {import('../types/transit').TariffEntry | null} [params.tariffEntry]
  * @param {string} [params.priceMode]
- * @returns {{ fareParts: Record<string, any>, displayFare: number | null, priceMode: string }}
+ * @param {boolean} [params.routeVerified]
+ * @param {Date} [params.asOfDate]
+ * @returns {{ fareParts: Record<string, any>, displayFare: number | null, fareState: import('../types/transit').FareState, priceMode: string }}
  */
 export function calculateFareQuote({
   vehicle,
@@ -32,67 +78,69 @@ export function calculateFareQuote({
   eligibleVehicles = null,
   enabled = true,
   tariffEntry = null,
-  priceMode = 'per-seat'
+  priceMode = 'per-seat',
+  routeVerified = false,
+  asOfDate = new Date()
 }) {
+  const emptyParts = {
+    isViable: false,
+    isZeroEligible: false,
+    isVerifiedTariff: false,
+    verificationStatus: tariffEntry?.verificationStatus ?? 'missing',
+    verificationReason: 'Tariff verification required',
+    routeVerified,
+    base: 0,
+    distanceCost: 0,
+    localAdjustment: 0,
+    totalSingle: 0,
+    fullCabCost: 0,
+    perKmRate: 0,
+    chargeBasisLabel: 'Unverified',
+    provenance: null
+  };
+
   if (!enabled) {
     return {
+      fareState: 'TARIFF_UNAVAILABLE',
       fareParts: {
-        isViable: false,
-        isZeroEligible: false,
+        ...emptyParts,
         viability: { isViable: false, reason: 'Calculation disabled', maxKm: 0 },
-        base: 0,
-        distanceCost: 0,
-        localAdjustment: 0,
-        totalSingle: 0,
-        fullCabCost: 0,
-        formulaDesc: 'Fare calculation disabled',
-        perKmRate: 0
+        formulaDesc: 'Fare calculation disabled'
       },
       displayFare: null,
       priceMode
     };
   }
 
-  const km = Number(distance) || 0;
+  const km = Number(distance);
   const hasRoute = Boolean(from?.trim() && to?.trim());
 
-  // If zero vehicles are eligible for a selected corridor
-  if (hasRoute && (!vehicle || (Array.isArray(eligibleVehicles) && eligibleVehicles.length === 0))) {
+  if (!hasRoute) {
     return {
+      fareState: 'SELECT_ROUTE',
       fareParts: {
-        isViable: false,
+        ...emptyParts,
+        viability: { isViable: false, reason: 'Select origin and destination', maxKm: 0 },
+        formulaDesc: 'Select an origin and destination to check applicable fare'
+      },
+      displayFare: null,
+      priceMode
+    };
+  }
+
+  // If zero vehicles are eligible for a selected corridor
+  if (!vehicle || (Array.isArray(eligibleVehicles) && eligibleVehicles.length === 0)) {
+    return {
+      fareState: 'RESTRICTED',
+      fareParts: {
+        ...emptyParts,
         isZeroEligible: true,
         viability: {
           isViable: false,
           reason: 'No registered vehicle category operates this route.',
           maxKm: 0
         },
-        base: 0,
-        distanceCost: 0,
-        localAdjustment: 0,
-        totalSingle: 0,
-        fullCabCost: 0,
-        formulaDesc: 'No registered vehicle category operates this route.',
-        perKmRate: 0
-      },
-      displayFare: null,
-      priceMode
-    };
-  }
-
-  if (!vehicle) {
-    return {
-      fareParts: {
-        isViable: false,
-        isZeroEligible: false,
-        viability: { isViable: false, reason: 'No vehicle selected', maxKm: 0 },
-        base: 0,
-        distanceCost: 0,
-        localAdjustment: 0,
-        totalSingle: 0,
-        fullCabCost: 0,
-        formulaDesc: 'Please select a vehicle',
-        perKmRate: 0
+        formulaDesc: 'No registered vehicle category operates this route.'
       },
       displayFare: null,
       priceMode
@@ -101,19 +149,14 @@ export function calculateFareQuote({
 
   const viability = getVehicleRouteViability(vehicle.key || vehicle.id, km, from, to);
 
-  if (km <= 0) {
+  if (!Number.isFinite(km) || km <= 0) {
     return {
+      fareState: 'ROUTE_UNRESOLVED',
       fareParts: {
-        isViable: true,
-        isZeroEligible: false,
+        ...emptyParts,
+        isViable: viability.isViable,
         viability,
-        base: vehicle.base || 0,
-        distanceCost: 0,
-        localAdjustment: 0,
-        totalSingle: 0,
-        fullCabCost: 0,
-        formulaDesc: `Official statutory rate: ₹${vehicle.perKm || 0}/km`,
-        perKmRate: vehicle.perKm || 0
+        formulaDesc: 'Enter a valid positive route distance in kilometres'
       },
       displayFare: null,
       priceMode
@@ -122,216 +165,121 @@ export function calculateFareQuote({
 
   if (!viability.isViable) {
     return {
+      fareState: 'RESTRICTED',
       fareParts: {
-        isViable: false,
-        isZeroEligible: false,
+        ...emptyParts,
         viability,
-        base: 0,
-        distanceCost: 0,
-        localAdjustment: 0,
-        totalSingle: 0,
-        fullCabCost: 0,
-        formulaDesc: `No Fare Available — Route not serviced by ${vehicle.name || vehicle.label || 'this vehicle'}`,
-        perKmRate: 0
+        formulaDesc: `No Fare Available — Route not serviced by ${vehicle.name || vehicle.label || 'this vehicle'}`
       },
       displayFare: null,
       priceMode
     };
   }
 
-  // If formal S.O. 126 discriminated tariffEntry is provided, evaluate via pure fareEngine
-  if (tariffEntry) {
-    const terrain = terrainRegion.includes('hill') ? 'hilly' : 'plain';
-    const statutoryTotal = calculateStatutoryFare(tariffEntry, km, terrain) ?? 0;
+  // Fail-closed runtime verification check: NEVER fall back to hardcoded rates
+  const geography = resolveRouteGeography(from, to, terrainRegion);
+  const verification = verifyTariffEntry(tariffEntry, { asOfDate, geography });
 
-    const fullCabCost =
-      (vehicle.key || vehicle.id) === 'force-traveler'
-        ? Math.max(1200, Math.round(km * 29.0))
-        : vehicle.isPerSeat
-        ? statutoryTotal * (vehicle.seatsMultiplier || vehicle.capacity || 1)
-        : statutoryTotal;
-
-    const totalSingle = statutoryTotal;
-    const displayFare = !vehicle.isPerSeat
-      ? totalSingle
-      : priceMode === 'full-cab'
-      ? fullCabCost
-      : totalSingle;
-
-    const tAny = /** @type {any} */ (tariffEntry);
-    const base = tAny.baseFare || tAny.minFare || tAny.firstKm || 0;
-    const perKmRate = tAny.perKm || 0;
-
+  if (!verification.isVerified || !tariffEntry) {
     return {
+      fareState: verification.reasonCode === 'NEEDS_REVIEW' ? 'NEEDS_REVIEW' : 'TARIFF_UNAVAILABLE',
       fareParts: {
+        ...emptyParts,
         isViable: true,
+        isVerifiedTariff: false,
+        verificationStatus: tariffEntry?.verificationStatus ?? 'missing',
+        verificationReason: verification.reason,
         viability,
-        base,
-        distanceCost: statutoryTotal,
-        localAdjustment: 0,
-        totalSingle,
-        fullCabCost,
-        formulaDesc: `Statutory S.O. 126 Rate (${tariffEntry.calculationType})`,
-        perKmRate
+        formulaDesc: 'Tariff not verified for this category — awaiting official Gazette PDF verification'
       },
-      displayFare,
+      displayFare: null,
       priceMode
     };
   }
 
-  let base = vehicle.base || 0;
-  let distanceCost = 0;
-  let localAdjustment = 0;
-  let totalSingle = 0;
-  let formulaDesc = '';
-
-  switch (vehicle.calcType) {
-    case 'e-rickshaw':
-      base = 15;
-      distanceCost = Math.round(km * 15);
-      totalSingle = Math.max(15, distanceCost);
-      formulaDesc = `Flat ₹15/km (${km} km × ₹15)`;
-      break;
-
-    case 'e-auto':
-      base = 25;
-      distanceCost = km <= 1 ? 0 : Math.round((km - 1) * 20);
-      totalSingle = km <= 1 ? 25 : 25 + distanceCost;
-      formulaDesc = km <= 1 ? '1st KM Base (₹25)' : `₹25 (1st km) + ${(km - 1)} km × ₹20/km`;
-      break;
-
-    case 'stage-slab':
-      if (km <= 3) {
-        totalSingle = 9;
-        base = 9;
-        formulaDesc = 'Stage Slab: 0 to 3 KM (₹9)';
-      } else if (km <= 5) {
-        totalSingle = 14;
-        base = 14;
-        formulaDesc = 'Stage Slab: 3 to 5 KM (₹14)';
-      } else if (km <= 10) {
-        totalSingle = 17;
-        base = 17;
-        formulaDesc = 'Stage Slab: 5 to 10 KM (₹17)';
-      } else if (km <= 15) {
-        totalSingle = 20;
-        base = 20;
-        formulaDesc = 'Stage Slab: 10 to 15 KM (₹20)';
-      } else if (km <= 20) {
-        totalSingle = 26;
-        base = 26;
-        formulaDesc = 'Stage Slab: 15 to 20 KM (₹26)';
-      } else {
-        base = 26;
-        const extraKm = km - 20;
-        distanceCost = Math.round(extraKm * 1.40);
-        totalSingle = 26 + distanceCost;
-        formulaDesc = `₹26 (20km slab) + ${extraKm} km @ 50% Concession (₹1.40/km)`;
-      }
-      break;
-
-    case 'stage-carriage':
-      {
-        const ratePerKm =
-          terrainRegion === 'kashmir-plain'
-            ? 1.64
-            : terrainRegion === 'kashmir-hill'
-            ? 1.88
-            : terrainRegion === 'jammu-plain'
-            ? 1.12
-            : 1.59;
-        base = 10;
-        distanceCost = Math.round(km * ratePerKm);
-        totalSingle = Math.max(10, distanceCost);
-        formulaDesc = `${km} km × ₹${ratePerKm}/km (SRO-97 Gazetted)`;
-      }
-      break;
-
-    case 'stage-carriage-big':
-      {
-        const ratePerKm =
-          terrainRegion === 'kashmir-plain'
-            ? 1.40
-            : terrainRegion === 'kashmir-hill'
-            ? 1.64
-            : terrainRegion === 'jammu-plain'
-            ? 1.12
-            : 1.59;
-        base = 10;
-        distanceCost = Math.round(km * ratePerKm);
-        totalSingle = Math.max(10, distanceCost);
-        formulaDesc = `${km} km × ₹${ratePerKm}/km (SRO-97 Gazetted)`;
-      }
-      break;
-
-    case 'tourist-group':
-      {
-        const seatCost = Math.max(25, Math.round(km * 2.25));
-        totalSingle = seatCost;
-        formulaDesc = `${km} km × ₹2.25/km (Per Seat) · ₹29/km (Charter)`;
-      }
-      break;
-
-    case 'urban-stage':
-      if (km <= 3) {
-        totalSingle = 8;
-        base = 8;
-        formulaDesc = 'Urban Stage: 0 to 3 KM (₹8)';
-      } else if (km <= 6) {
-        totalSingle = 12;
-        base = 12;
-        formulaDesc = 'Urban Stage: 3 to 6 KM (₹12)';
-      } else if (km <= 10) {
-        totalSingle = 15;
-        base = 15;
-        formulaDesc = 'Urban Stage: 6 to 10 KM (₹15)';
-      } else {
-        totalSingle = 18;
-        base = 18;
-        formulaDesc = 'Urban Stage: 10 to 15 KM (₹18)';
-      }
-      break;
-
-    case 'metered-auto':
-      base = 45;
-      distanceCost = km <= 2 ? 0 : Math.round((km - 2) * 7.4);
-      totalSingle = km <= 2 ? 45 : 45 + distanceCost;
-      formulaDesc = km <= 2 ? 'First 2 KM Meter (₹45)' : `₹45 (First 2 km) + ${(km - 2)} km × ₹7.40/km`;
-      break;
-
-    default:
-      base = vehicle.base || 35;
-      distanceCost = Math.round(km * (vehicle.perKm || 5.2));
-      localAdjustment = (vehicle.key || vehicle.id) === 'suv-taxi' ? 20 : 0;
-      totalSingle = Math.max(15, base + distanceCost + localAdjustment);
-      formulaDesc = `${km} km × ₹${vehicle.perKm || 5.2}/km`;
-      break;
+  let statutoryTotal = null;
+  try {
+    statutoryTotal = calculateStatutoryFare(tariffEntry, km, terrainRegion);
+  } catch (err) {
+    return {
+      fareState: 'TARIFF_UNAVAILABLE',
+      fareParts: {
+        ...emptyParts,
+        isViable: true,
+        viability,
+        verificationStatus: tariffEntry.verificationStatus,
+        verificationReason: err instanceof Error ? err.message : 'Terrain rate missing',
+        formulaDesc: 'We cannot verify this fare yet — terrain tariff scope is incomplete'
+      },
+      displayFare: null,
+      priceMode
+    };
   }
 
-  const fullCabCost =
-    (vehicle.key || vehicle.id) === 'force-traveler'
-      ? Math.max(1200, Math.round(km * 29.0))
-      : vehicle.isPerSeat
-      ? totalSingle * (vehicle.seatsMultiplier || 1)
-      : totalSingle;
+  if (statutoryTotal === null || !Number.isFinite(statutoryTotal)) {
+    return {
+      fareState: 'TARIFF_UNAVAILABLE',
+      fareParts: {
+        ...emptyParts,
+        isViable: true,
+        viability,
+        verificationStatus: tariffEntry.verificationStatus,
+        verificationReason: 'Invalid tariff calculation inputs',
+        formulaDesc: 'We cannot verify this fare yet — calculation inputs are incomplete'
+      },
+      displayFare: null,
+      priceMode
+    };
+  }
 
-  const displayFare = !vehicle.isPerSeat
+  const isWholeVehicle = tariffEntry.chargeBasis === 'whole_vehicle' || !vehicle.isPerSeat;
+  const fullCabCost = isWholeVehicle
+    ? statutoryTotal
+    : statutoryTotal * (vehicle.seatsMultiplier || vehicle.capacity || 1);
+
+  const totalSingle = statutoryTotal;
+  const displayFare = isWholeVehicle
     ? totalSingle
     : priceMode === 'full-cab'
     ? fullCabCost
     : totalSingle;
 
+  const tAny = /** @type {any} */ (tariffEntry);
+  const base = tAny.baseFare || tAny.minFare || tAny.firstKm || 0;
+  const perKmRate =
+    tAny.perKm ||
+    tAny.subsequentKm ||
+    (tAny.ratesByTerrain ? tAny.ratesByTerrain[terrainRegion] || 0 : 0);
+
   return {
+    fareState: 'FARE_AVAILABLE',
     fareParts: {
       isViable: true,
+      isZeroEligible: false,
+      isVerifiedTariff: true,
+      verificationStatus: tariffEntry.verificationStatus,
+      verificationReason: verification.reason,
+      routeVerified,
       viability,
       base,
-      distanceCost,
-      localAdjustment,
+      distanceCost: statutoryTotal,
+      localAdjustment: 0,
       totalSingle,
       fullCabCost,
-      formulaDesc,
-      perKmRate: vehicle.perKm || 0
+      formulaDesc: `${tariffEntry.notificationNumber} (${tariffEntry.calculationType})`,
+      perKmRate,
+      chargeBasisLabel: resolveBasisLabel(tariffEntry.chargeBasis, vehicle.isPerSeat, priceMode),
+      provenance: {
+        notificationNumber: tariffEntry.notificationNumber,
+        notificationDate: tariffEntry.notificationDate,
+        effectiveFrom: tariffEntry.effectiveFrom,
+        officialSourceUrl: tariffEntry.officialSourceUrl,
+        scheduleReference: tariffEntry.scheduleReference,
+        verifiedAt: tariffEntry.verifiedAt,
+        chargeBasis: tariffEntry.chargeBasis,
+        serviceModel: tariffEntry.serviceModel,
+        applicableCategoryLabel: tariffEntry.applicableCategoryLabel
+      }
     },
     displayFare,
     priceMode
@@ -339,7 +287,7 @@ export function calculateFareQuote({
 }
 
 /**
- * Hook for statutory fare computations per J&K Motor Vehicles Gazette & S.O. 126
+ * Hook for statutory fare computations per J&K Motor Vehicles Gazette schedules.
  *
  * @param {Object} params
  * @param {any} params.vehicle - Active vehicle object
@@ -349,12 +297,11 @@ export function calculateFareQuote({
  * @param {string} [params.to=''] - Destination location
  * @param {any[] | null} [params.eligibleVehicles=null] - Array of route-eligible vehicles
  * @param {boolean} [params.enabled=true] - Guard contract: hard-disable fare calculation when false
- * @param {import('../types/transit').TariffEntry | null} [params.tariffEntry=null] - S.O. 126 tariff entry
- * @returns {{ fareParts: Record<string, any>, displayFare: number | null, priceMode: string, setPriceMode: Function }}
+ * @param {import('../types/transit').TariffEntry | null} [params.tariffEntry=null] - Verified tariff entry
+ * @param {boolean} [params.routeVerified=false] - Whether distance/stage came from a curated corridor
+ * @returns {{ fareParts: Record<string, any>, displayFare: number | null, fareState: import('../types/transit').FareState, priceMode: string, setPriceMode: Function }}
  */
 export function useFareCalculator(params) {
-  // If executed outside of a React render tree (e.g. pure Node unit test runner)
-  // return direct computation without attempting to invoke React hooks.
   const reactAny = /** @type {any} */ (React);
   const isInsideReact = Boolean(
     reactAny?.__SECRET_INTERNALS_DO_NOT_USE_OR_YOU_WILL_BE_FIRED?.ReactCurrentDispatcher?.current
@@ -365,12 +312,13 @@ export function useFareCalculator(params) {
     return {
       fareParts: quote.fareParts,
       displayFare: quote.displayFare,
+      fareState: quote.fareState,
       priceMode: quote.priceMode,
       setPriceMode: () => {}
     };
   }
 
-  const [priceMode, setPriceMode] = useState('per-seat'); // 'per-seat' | 'full-cab'
+  const [priceMode, setPriceMode] = useState('per-seat');
 
   const quote = useMemo(() => {
     return calculateFareQuote({ ...params, priceMode });
@@ -383,12 +331,14 @@ export function useFareCalculator(params) {
     params.eligibleVehicles,
     params.enabled,
     params.tariffEntry,
+    params.routeVerified,
     priceMode
   ]);
 
   return {
     fareParts: quote.fareParts,
     displayFare: quote.displayFare,
+    fareState: quote.fareState,
     priceMode,
     setPriceMode
   };

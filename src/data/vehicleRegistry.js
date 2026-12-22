@@ -1,16 +1,16 @@
 /**
- * SAFAR — J&K Smart Transit & Legal Fare Guide
- * Canonical 11-Vehicle Registry with S.O. 126 Regulatory Tariff Class Mapping
- * and Field-Specific Provenance Metadata.
+ * SAFAR — J&K Passenger Fare-Information & Route-Reference Guide
+ * Canonical 11-Vehicle Reconciliation Registry.
+ * Holds category IDs, service models, operational zones, and verification status provenance.
  */
 
 /** @type {import('../types/transit').VehicleProvenance} */
-const STANDARD_PROVENANCE = {
-  fareSource: "S.O. 126 of 2026",
-  permitSource: "Motor Vehicles Act 1988 & J&K Motor Vehicle Rules",
-  operatingZoneSource: "RTA Srinagar / Jammu Operational Guidelines",
-  portalRestrictionSource: "Traffic Police J&K Advisory & NH-44 SOP",
-  verifiedAt: "2026-04-29"
+const PENDING_PROVENANCE = {
+  fareSource: 'Pending verification of S.O. 126 (29 Apr 2026) PDF & STA/TC schedules',
+  permitSource: 'Motor Vehicles Act 1988 & J&K Motor Vehicle Rules',
+  operatingZoneSource: 'RTA Srinagar / Jammu Operational Guidelines (reference)',
+  portalRestrictionSource: 'Traffic Police J&K Advisory & NH-44 SOP',
+  verifiedAt: null
 };
 
 /** @type {Record<import('../types/transit').VehicleId, import('../types/transit').VehicleOption>} */
@@ -18,6 +18,9 @@ export const VEHICLE_REGISTRY = {
   'e-rickshaw': {
     id: 'e-rickshaw',
     name: 'E-Rickshaw',
+    legalCategory: 'Electric Rickshaw / Feeder Cart (pending S.O. 126 PDF verification)',
+    serviceModel: 'feeder_carriage',
+    chargeBasis: 'per_passenger',
     category: 'urban',
     capacity: 4,
     regulatoryTariffClassId: 'ELECTRIC_FEEDER_FIXED',
@@ -27,14 +30,14 @@ export const VEHICLE_REGISTRY = {
       restrictedPortals: ['Mughal Road', 'Sinthan Top', 'NH-44 Tunnel'],
       terrainSuitability: ['plain']
     },
-    provenance: {
-      ...STANDARD_PROVENANCE,
-      fareSource: "S.O. 126 of 2026 (Fixed at ₹15/km)"
-    }
+    provenance: PENDING_PROVENANCE
   },
   'e-auto': {
     id: 'e-auto',
     name: 'E-Auto Rickshaw',
+    legalCategory: 'Electric Auto Rickshaw (pending S.O. 126 PDF verification)',
+    serviceModel: 'contract_carriage',
+    chargeBasis: 'first_km_plus_subsequent',
     category: 'urban',
     capacity: 3,
     regulatoryTariffClassId: 'ELECTRIC_AUTO_STAGE',
@@ -44,14 +47,14 @@ export const VEHICLE_REGISTRY = {
       restrictedPortals: ['Mughal Road', 'Sinthan Top'],
       terrainSuitability: ['plain']
     },
-    provenance: {
-      ...STANDARD_PROVENANCE,
-      fareSource: "S.O. 126 of 2026 (₹25 1st km + ₹20 sub km)"
-    }
+    provenance: PENDING_PROVENANCE
   },
   'auto': {
     id: 'auto',
-    name: 'Auto Rickshaw (Petrol)',
+    name: 'Auto Rickshaw (Petrol/CNG)',
+    legalCategory: 'Three-Wheeler Auto Rickshaw (pending S.O. 126 PDF & STA schedule)',
+    serviceModel: 'contract_carriage',
+    chargeBasis: 'first_km_plus_subsequent',
     category: 'urban',
     capacity: 3,
     regulatoryTariffClassId: 'PETROL_AUTO',
@@ -61,11 +64,14 @@ export const VEHICLE_REGISTRY = {
       restrictedPortals: ['Mughal Road', 'Sinthan Top'],
       terrainSuitability: ['plain', 'hilly']
     },
-    provenance: STANDARD_PROVENANCE
+    provenance: PENDING_PROVENANCE
   },
   'tata-magic': {
     id: 'tata-magic',
     name: 'Tata Magic / Feeder Van',
+    legalCategory: 'Stage Carriage Feeder Van (pending S.O. 126 PDF & STA schedule)',
+    serviceModel: 'stage_carriage',
+    chargeBasis: 'per_passenger',
     category: 'rural',
     capacity: 7,
     regulatoryTariffClassId: 'TATA_MAGIC',
@@ -74,11 +80,14 @@ export const VEHICLE_REGISTRY = {
       divisions: ['Kashmir', 'Jammu'],
       terrainSuitability: ['plain', 'hilly']
     },
-    provenance: STANDARD_PROVENANCE
+    provenance: PENDING_PROVENANCE
   },
   'mini-bus': {
     id: 'mini-bus',
     name: 'Mini-Bus (Matador)',
+    legalCategory: 'Medium / Mini Bus Stage Carriage (pending S.O. 126 PDF & STA schedule)',
+    serviceModel: 'stage_carriage',
+    chargeBasis: 'per_passenger',
     category: 'suburban',
     capacity: 22,
     regulatoryTariffClassId: 'MEDIUM_MINI_BUS',
@@ -87,11 +96,14 @@ export const VEHICLE_REGISTRY = {
       divisions: ['Kashmir', 'Jammu'],
       terrainSuitability: ['plain', 'hilly']
     },
-    provenance: STANDARD_PROVENANCE
+    provenance: PENDING_PROVENANCE
   },
   'private-bus': {
     id: 'private-bus',
     name: 'Big Passenger Bus',
+    legalCategory: 'Stage Carriage Passenger Bus (pending S.O. 126 PDF & STA schedule)',
+    serviceModel: 'stage_carriage',
+    chargeBasis: 'per_passenger',
     category: 'regional',
     capacity: 45,
     regulatoryTariffClassId: 'BIG_BUS',
@@ -100,11 +112,14 @@ export const VEHICLE_REGISTRY = {
       divisions: ['Kashmir', 'Jammu', 'both'],
       terrainSuitability: ['plain', 'hilly']
     },
-    provenance: STANDARD_PROVENANCE
+    provenance: PENDING_PROVENANCE
   },
   'shared-cab': {
     id: 'shared-cab',
     name: 'Shared Cab (Sumo / Bolero)',
+    legalCategory: 'Base-Model Maxi-Cab Shared Mode (pending S.O. 126 PDF & STA schedule)',
+    serviceModel: 'stage_carriage',
+    chargeBasis: 'per_passenger',
     category: 'regional',
     capacity: 8,
     regulatoryTariffClassId: 'MAXI_CAB_BASE',
@@ -113,11 +128,14 @@ export const VEHICLE_REGISTRY = {
       divisions: ['Kashmir', 'Jammu', 'both'],
       terrainSuitability: ['plain', 'hilly']
     },
-    provenance: STANDARD_PROVENANCE
+    provenance: PENDING_PROVENANCE
   },
   'taxi-sedan': {
     id: 'taxi-sedan',
     name: 'Contract Taxi (Base Model / Sedan)',
+    legalCategory: 'Motor Cab Base Model Contract Carriage (pending S.O. 126 PDF & STA schedule)',
+    serviceModel: 'contract_carriage',
+    chargeBasis: 'whole_vehicle',
     category: 'intercity',
     capacity: 4,
     regulatoryTariffClassId: 'MOTOR_CAB_BASE',
@@ -127,13 +145,16 @@ export const VEHICLE_REGISTRY = {
       terrainSuitability: ['plain', 'hilly']
     },
     provenance: {
-      ...STANDARD_PROVENANCE,
-      notes: "Covers Indica/Swift/Dzire/Winger base motor cab class per S.O. 126"
+      ...PENDING_PROVENANCE,
+      notes: 'Canonical ID taxi-sedan reconciled from legacy taxi alias.'
     }
   },
   'taxi-suv': {
     id: 'taxi-suv',
     name: 'Premium Tourist Taxi (SUV)',
+    legalCategory: 'Maxi-Cab Tourist SUV Contract Carriage (pending S.O. 126 PDF & STA schedule)',
+    serviceModel: 'contract_carriage',
+    chargeBasis: 'whole_vehicle',
     category: 'intercity',
     capacity: 6,
     regulatoryTariffClassId: 'MAXI_CAB_PREMIUM_TOURIST',
@@ -143,13 +164,16 @@ export const VEHICLE_REGISTRY = {
       terrainSuitability: ['plain', 'hilly']
     },
     provenance: {
-      ...STANDARD_PROVENANCE,
-      notes: "Covers Innova/Fortuner premium tourist class; medium tourist class (Scorpio/Xylo) maps to MAXI_CAB_MEDIUM_TOURIST"
+      ...PENDING_PROVENANCE,
+      notes: 'Canonical ID taxi-suv reconciled from legacy suv-taxi alias.'
     }
   },
   'force-traveler': {
     id: 'force-traveler',
     name: 'Tempo / Force Traveler',
+    legalCategory: 'Maxi-Cab / Tempo Traveller (pending S.O. 126 PDF & STA schedule)',
+    serviceModel: 'contract_carriage',
+    chargeBasis: 'per_passenger',
     category: 'regional',
     capacity: 13,
     regulatoryTariffClassId: 'MAXI_CAB_BASE',
@@ -159,22 +183,28 @@ export const VEHICLE_REGISTRY = {
       terrainSuitability: ['plain', 'hilly']
     },
     provenance: {
-      ...STANDARD_PROVENANCE,
-      notes: "Tempo Traveller explicitly classified under Base-model Taxi/Maxi Cab category in S.O. 126"
+      ...PENDING_PROVENANCE,
+      notes: 'Explicitly reconciled as canonical category #10.'
     }
   },
   'vikram-tempo': {
     id: 'vikram-tempo',
     name: 'Vikram Tempo',
+    legalCategory: 'Three-Wheeler Suburban Passenger Carrier (pending S.O. 126 PDF & RTA schedule)',
+    serviceModel: 'stage_carriage',
+    chargeBasis: 'per_passenger',
     category: 'suburban',
     capacity: 6,
     regulatoryTariffClassId: 'TATA_MAGIC',
     operationalZone: {
       maxDistanceKm: 30,
-      divisions: ['Kashmir', 'Jammu'],
+      divisions: ['Jammu'],
       terrainSuitability: ['plain']
     },
-    provenance: STANDARD_PROVENANCE
+    provenance: {
+      ...PENDING_PROVENANCE,
+      notes: 'Explicitly reconciled as canonical category #11.'
+    }
   }
 };
 
@@ -187,10 +217,37 @@ export function getAllVehicles() {
 }
 
 /**
- * Get vehicle by ID.
+ * Get vehicle by canonical ID.
  * @param {string} id
  * @returns {import('../types/transit').VehicleOption | null}
  */
 export function getVehicleById(id) {
   return VEHICLE_REGISTRY[/** @type {import('../types/transit').VehicleId} */ (id)] || null;
+}
+
+/**
+ * Builds a structured 11-category reconciliation matrix combining registry metadata
+ * and live tariff schedule status.
+ *
+ * @param {Record<string, import('../types/transit').TariffEntry> | null | undefined} tariffs
+ */
+export function getVehicleReconciliationSheet(tariffs) {
+  return getAllVehicles().map((v) => {
+    const t = tariffs?.[v.id] || null;
+    const status = t?.verificationStatus || 'unavailable';
+    return {
+      categoryId: v.id,
+      displayName: v.name,
+      legalCategory: t?.applicableCategoryLabel || v.legalCategory,
+      serviceModel: t?.serviceModel || v.serviceModel,
+      chargeBasis: t?.chargeBasis || v.chargeBasis,
+      tariffSource: t?.notificationNumber
+        ? `${t.notificationNumber}${t.notificationDate ? ` (${t.notificationDate})` : ''}`
+        : 'Pending official Gazette PDF',
+      scheduleReference: t?.scheduleReference || null,
+      officialSourceUrl: t?.officialSourceUrl || null,
+      calculationType: t?.calculationType || null,
+      publicStatus: status === 'verified' ? 'verified' : status === 'needs_review' ? 'needs_review' : 'unavailable'
+    };
+  });
 }

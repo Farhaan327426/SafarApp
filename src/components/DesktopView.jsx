@@ -31,6 +31,7 @@ import {
   Eye,
 } from "lucide-react";
 import VehicleIllustration, { VEHICLE_VISUAL_META } from "./VehicleIllustration.jsx";
+import FareComparisonPanel from "./FareComparisonPanel.jsx";
 import { getVehicleRouteViability } from "../data/transitZones.js";
 
 export default function DesktopView({
@@ -69,6 +70,7 @@ export default function DesktopView({
   contextAlerts,
   fareParts,
   displayFare,
+  fareState,
   priceMode,
   setPriceMode,
   handleShare,
@@ -77,107 +79,64 @@ export default function DesktopView({
   setInspectedVehicleKey,
   showToast,
   hasRoute,
+  getVehicleQuote,
+  matchedCorridor,
+  syncState
 }) {
-  const [driverChargedAmount, setDriverChargedAmount] = useState("");
-  const [showDisputeCalc, setShowDisputeCalc] = useState(false);
+  const [showSourceDetails, setShowSourceDetails] = useState(false);
 
-  // Helper to compute calculated fare for any vehicle card on current route
   const getCardFare = (v) => {
-    const km = Number(distance) || 0;
-    const viability = getVehicleRouteViability(v.key, km, from, to);
-    if (!viability.isViable || km <= 0) return 0;
-
-    switch (v.calcType) {
-      case "e-rickshaw":
-        return Math.max(15, Math.round(km * 15));
-      case "e-auto":
-        return km <= 1 ? 25 : 25 + Math.round((km - 1) * 20);
-      case "stage-slab":
-        if (km <= 3) return 9;
-        if (km <= 5) return 14;
-        if (km <= 10) return 17;
-        if (km <= 15) return 20;
-        if (km <= 20) return 26;
-        return 26 + Math.round((km - 20) * 1.4);
-      case "urban-stage":
-        if (km <= 3) return 8;
-        if (km <= 6) return 12;
-        if (km <= 10) return 15;
-        return 18;
-      case "tourist-group":
-        return Math.max(25, Math.round(km * 2.25));
-      case "stage-carriage": {
-        const rate =
-          terrainRegion === "kashmir-plain"
-            ? 1.64
-            : terrainRegion === "kashmir-hill"
-            ? 1.88
-            : terrainRegion === "jammu-plain"
-            ? 1.12
-            : 1.59;
-        return Math.max(10, Math.round(km * rate));
-      }
-      case "stage-carriage-big": {
-        const rate =
-          terrainRegion === "kashmir-plain"
-            ? 1.4
-            : terrainRegion === "kashmir-hill"
-            ? 1.64
-            : terrainRegion === "jammu-plain"
-            ? 1.12
-            : 1.59;
-        return Math.max(10, Math.round(km * rate));
-      }
-      case "metered-auto":
-        return km <= 2 ? 45 : 45 + Math.round((km - 2) * 7.4);
-      default:
-        return Math.max(15, v.base + Math.round(km * v.perKm) + (v.key === "suv-taxi" ? 20 : 0));
+    if (typeof getVehicleQuote === "function") {
+      return getVehicleQuote(v)?.displayFare ?? null;
     }
+    return null;
   };
 
-  const chargedNum = Number(driverChargedAmount) || 0;
-  const officialNum = Number(displayFare) || 0;
-  const overchargeDiff = chargedNum > 0 && officialNum > 0 ? chargedNum - officialNum : 0;
+  const isVerifiedTariff = Boolean(fareParts?.isVerifiedTariff && displayFare !== null);
 
   return (
     <div className="space-y-6">
-      {/* Desktop Command Center Hero Bar */}
+      {/* Hero Banner */}
       <section className="bg-gradient-to-r from-[#1b3d3e] via-[#234b4c] to-[#2e5d5e] rounded-3xl p-6 lg:p-7 text-[#f4f6ed] shadow-lg relative overflow-hidden border border-[#3c6b69]">
         <div className="relative z-10 flex flex-col xl:flex-row items-start xl:items-center justify-between gap-4">
           <div>
             <div className="flex items-center gap-2 mb-2">
               <span className="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-[#f2bd70]/20 text-[#f2bd70] border border-[#f2bd70]/30">
-                Desktop Command Center
+                SAFAR — J&amp;K Mobility
               </span>
               <span className="px-2 py-0.5 rounded-md text-[10px] font-bold bg-white/15 text-[#e5f0ea]">
-                SRO-97 Statutory Shield
+                Passenger Fare &amp; Route Reference
               </span>
             </div>
             <h1 className="text-2xl lg:text-3xl font-extrabold tracking-tight">
-              Jammu &amp; Kashmir Transit Regulatory Portal
+              Travel with confidence.
             </h1>
             <p className="mt-1 text-xs lg:text-sm text-[#c7dad0] max-w-2xl">
-              Official statutory fare computation, real-time geofenced operational fleet validation, and instant commuter defense across all 20 districts.
+              Know your fare. Know your route. Know your rights. Check applicable statutory benchmarks where source-verified, or see clearly when verification is pending.
             </p>
           </div>
 
-          {/* Quick Metrics Badges */}
+          {/* Quick Status Summary Badges */}
           <div className="flex flex-wrap items-center gap-2 xl:gap-3 shrink-0">
             <div className="bg-[#142f30]/80 border border-[#386260] px-3.5 py-2 rounded-2xl text-center">
-              <p className="text-[10px] text-[#aac2b3] uppercase font-bold">Fleets</p>
-              <p className="text-sm font-black text-[#ffffff]">11 Categories</p>
+              <p className="text-[10px] text-[#aac2b3] uppercase font-bold">Categories</p>
+              <p className="text-sm font-black text-[#ffffff]">11 Canonical</p>
             </div>
             <div className="bg-[#142f30]/80 border border-[#386260] px-3.5 py-2 rounded-2xl text-center">
-              <p className="text-[10px] text-[#aac2b3] uppercase font-bold">Coverage</p>
-              <p className="text-sm font-black text-[#ffffff]">20 Districts</p>
+              <p className="text-[10px] text-[#aac2b3] uppercase font-bold">Reference</p>
+              <p className="text-sm font-black text-[#ffffff]">8 Corridors</p>
             </div>
             <div className="bg-[#142f30]/80 border border-[#386260] px-3.5 py-2 rounded-2xl text-center">
-              <p className="text-[10px] text-[#aac2b3] uppercase font-bold">Corridors</p>
-              <p className="text-sm font-black text-[#f2bd70]">500+ Active</p>
+              <p className="text-[10px] text-[#aac2b3] uppercase font-bold">Tariff Status</p>
+              <p className="text-sm font-black text-[#f2bd70]">
+                {syncState?.activeScheduleId || "Needs Review"}
+              </p>
             </div>
             <div className="bg-[#142f30]/80 border border-[#386260] px-3.5 py-2 rounded-2xl text-center">
-              <p className="text-[10px] text-[#aac2b3] uppercase font-bold">Engine</p>
-              <p className="text-sm font-black text-[#ffffff]">100% Offline</p>
+              <p className="text-[10px] text-[#aac2b3] uppercase font-bold">Offline Cache</p>
+              <p className="text-sm font-black text-[#ffffff]">
+                {syncState?.dataFreshness === "CACHE_FRESH" ? "Ready" : "Unavailable"}
+              </p>
             </div>
           </div>
         </div>
@@ -476,8 +435,8 @@ export default function DesktopView({
                   2
                 </div>
                 <div>
-                  <h2 className="text-sm font-bold text-[#234b4c]">Statutory Vehicle Fleet</h2>
-                  <p className="text-[10.5px] text-[#78908a]">11 Official Gazette Categories</p>
+                  <h2 className="text-sm font-bold text-[#234b4c]">Vehicle &amp; Service Categories</h2>
+                  <p className="text-[10.5px] text-[#78908a]">11 Canonical J&amp;K Categories</p>
                 </div>
               </div>
 
@@ -579,13 +538,13 @@ export default function DesktopView({
                             <span className="text-[9px] font-bold text-[#b91c1c] bg-[#fee2e2] px-1.5 py-0.5 rounded border border-[#fca5a5]">
                               Not Serviced
                             </span>
-                          ) : hasRoute && cardFare > 0 ? (
+                          ) : hasRoute && cardFare !== null && cardFare > 0 ? (
                             <span className="text-[11px] font-black text-[#234b4c] bg-white px-2 py-0.5 rounded-lg border border-[#d2e4d4] shadow-xs">
                               ₹{cardFare}
                             </span>
                           ) : (
-                            <span className="text-[9.5px] font-bold text-[#557b72] bg-white/90 px-1.5 py-0.5 rounded">
-                              {v.calcType === "urban-stage" ? "₹8-₹18" : v.calcType === "stage-slab" ? "₹9-₹26" : `₹${v.perKm}/km`}
+                            <span className="text-[9.5px] font-bold text-amber-800 bg-amber-50 px-1.5 py-0.5 rounded border border-amber-200">
+                              Needs Review
                             </span>
                           )}
                         </div>
@@ -654,10 +613,12 @@ export default function DesktopView({
                               <span className="text-[10px] font-bold text-[#b91c1c] bg-[#fee2e2] px-1.5 py-0.5 rounded">
                                 Limit
                               </span>
-                            ) : cardFare > 0 ? (
+                            ) : cardFare !== null && cardFare > 0 ? (
                               <span className="font-extrabold text-[#234b4c] text-sm">₹{cardFare}</span>
                             ) : (
-                              <span className="text-[#78908a]">{v.calcType === "urban-stage" ? "₹8-₹18" : `₹${v.perKm}/km`}</span>
+                              <span className="text-[10px] font-semibold text-amber-800 bg-amber-50 px-1.5 py-0.5 rounded">
+                                Needs Review
+                              </span>
                             )}
                           </td>
                           <td className="py-2.5 px-3 text-[11px] text-[#557b72]">{v.capacity}</td>
@@ -687,21 +648,27 @@ export default function DesktopView({
           </div>
         </div>
 
-        {/* Right Column: Live Fare Result, Conductor Slip & Dispute Auditor (3.5 / 12 Cols) */}
+        {/* Right Column: Benchmark Result, Reference Slip & Fare Protection (3 / 12 Cols) */}
         <div className="xl:col-span-3 space-y-5">
-          {/* Live Official Fare Card */}
+          {/* Applicable Fare Result Card */}
           <div className="bg-gradient-to-br from-[#234b4c] via-[#204445] to-[#183637] rounded-3xl p-5 sm:p-6 text-[#f4f6ed] shadow-xl border border-[#3c6b69] relative overflow-hidden">
-            <div className="flex items-center justify-between">
+            <div className="flex items-center justify-between gap-2">
               <span className="text-[10px] font-black uppercase tracking-wider text-[#f2bd70] bg-[#f2bd70]/20 px-2.5 py-0.5 rounded-full border border-[#f2bd70]/30 flex items-center gap-1">
-                <CircleGauge size={12} /> Official Tariff
+                <CircleGauge size={12} /> {isVerifiedTariff ? "Applicable Benchmark" : "Verification Status"}
               </span>
               <span className="text-[10px] font-bold text-[#cbe1d3] bg-[#386260] px-2 py-0.5 rounded-md">
-                {fareParts.isViable ? "Statutory Ceiling" : "Out of Zone"}
+                {!hasRoute
+                  ? "Select Route"
+                  : !fareParts.isViable
+                  ? "Not Serviced"
+                  : isVerifiedTariff
+                  ? "Source Verified"
+                  : "Needs Review"}
               </span>
             </div>
 
             {/* Per Seat vs Full Cab Mode Toggle */}
-            {chosenVehicle.isPerSeat && fareParts.isViable && !fareParts.isZeroEligible && (
+            {chosenVehicle.isPerSeat && isVerifiedTariff && (
               <div className="mt-3 flex items-center bg-[#183637]/80 p-1 rounded-xl border border-[#386260]">
                 <button
                   onClick={() => setPriceMode("per-seat")}
@@ -709,7 +676,7 @@ export default function DesktopView({
                     priceMode === "per-seat" ? "bg-[#d36b3d] text-white" : "text-[#c4d6cb]"
                   }`}
                 >
-                  Per Seat
+                  Per Passenger
                 </button>
                 <button
                   onClick={() => setPriceMode("full-cab")}
@@ -717,30 +684,43 @@ export default function DesktopView({
                     priceMode === "full-cab" ? "bg-[#d36b3d] text-white" : "text-[#c4d6cb]"
                   }`}
                 >
-                  Full Cab
+                  Whole Vehicle
                 </button>
               </div>
             )}
 
-            {/* Big Currency Display */}
+            {/* Currency / Fail-Closed Display */}
             <div className="mt-3.5">
-              <p className="text-[10px] uppercase font-bold text-[#aac2b3] tracking-wide">Government Approved Rate</p>
-              <div className="flex items-baseline gap-2 mt-0.5">
-                <span className="text-4xl font-black text-white">
-                  {!hasRoute
-                    ? "₹ —"
-                    : fareParts.isViable && displayFare > 0
-                    ? `₹${displayFare.toLocaleString("en-IN")}`
-                    : "No Fare"}
-                </span>
-                <span className="text-xs text-[#f2bd70] font-semibold">
-                  {hasRoute && fareParts.isViable
-                    ? chosenVehicle.isPerSeat && priceMode === "per-seat"
-                      ? "(Per Passenger)"
-                      : "(Entire Vehicle)"
-                    : ""}
-                </span>
+              <p className="text-[10px] uppercase font-bold text-[#aac2b3] tracking-wide">
+                {isVerifiedTariff
+                  ? "Maximum chargeable fare in cited notification"
+                  : "Tariff verification pending"}
+              </p>
+              <div className="flex items-baseline gap-2 mt-1">
+                {!hasRoute ? (
+                  <span className="text-3xl font-black text-white">₹ —</span>
+                ) : !fareParts.isViable ? (
+                  <span className="text-lg font-extrabold text-amber-200">Not Serviced on Route</span>
+                ) : isVerifiedTariff ? (
+                  <>
+                    <span className="text-4xl font-black text-white">
+                      ₹{displayFare.toLocaleString("en-IN")}
+                    </span>
+                    <span className="text-xs text-[#f2bd70] font-semibold">
+                      ({fareParts.chargeBasisLabel})
+                    </span>
+                  </>
+                ) : (
+                  <span className="text-base font-extrabold text-amber-200 leading-snug">
+                    We cannot verify this fare yet
+                  </span>
+                )}
               </div>
+              {hasRoute && fareParts.isViable && !isVerifiedTariff && (
+                <p className="text-[11px] text-[#cbe1d3] mt-1.5 leading-snug">
+                  Tariff not verified for this category ({fareParts.verificationReason}). No statutory figure is displayed until the official S.O. 126 Gazette PDF and schedules are verified.
+                </p>
+              )}
             </div>
 
             {/* Active Vehicle Visual Snapshot */}
@@ -765,104 +745,81 @@ export default function DesktopView({
                 <Share2 size={13} />
                 <span>Share</span>
               </button>
-              {hasRoute && fareParts.isViable && displayFare > 0 && (
+              {hasRoute && fareParts.isViable && (
                 <button
                   onClick={() => setShowConductorSlip(true)}
                   className="flex-1 py-2 rounded-xl bg-[#d36b3d] text-white font-bold text-xs hover:bg-[#c05e32] transition flex items-center justify-center gap-1.5 shadow-sm"
                 >
                   <QrCode size={13} />
-                  <span>Fare Pass</span>
+                  <span>Reference Slip</span>
                 </button>
               )}
             </div>
           </div>
 
-          {/* Quick Fare Dispute & Overcharge Auditor Station */}
-          <div className="bg-[#fbfcf8] border border-[#dce5dc] rounded-3xl p-5 shadow-sm space-y-3">
-            <div className="flex items-center justify-between pb-2.5 border-b border-[#e5ece3]">
-              <div className="flex items-center gap-2">
-                <ShieldAlert size={16} className="text-[#d36b3d]" />
-                <h3 className="font-bold text-xs text-[#234b4c]">Dispute &amp; Overcharge Check</h3>
-              </div>
-              <button
-                onClick={() => setShowDisputeCalc((prev) => !prev)}
-                className="text-[10px] font-bold text-[#557b72] hover:text-[#234b4c]"
-              >
-                {showDisputeCalc ? "Minimize" : "Audit"}
-              </button>
-            </div>
+          {/* Fare Protection & Non-Accusatory Comparison */}
+          <FareComparisonPanel
+            chosenVehicle={chosenVehicle}
+            from={from}
+            to={to}
+            hasRoute={hasRoute}
+            routeStageVerified={Boolean(matchedCorridor)}
+            fareParts={fareParts}
+            displayFare={displayFare}
+            showToast={showToast}
+          />
 
-            <p className="text-[11px] text-[#78908a]">
-              Did the driver or conductor demand an extra amount above the statutory gazetted ceiling?
-            </p>
-
-            <div className="space-y-2">
-              <div className="flex items-center gap-2">
-                <input
-                  type="number"
-                  placeholder="Driver charged (₹)"
-                  value={driverChargedAmount}
-                  onChange={(e) => setDriverChargedAmount(e.target.value)}
-                  className="w-full py-1.5 px-2.5 rounded-xl bg-[#f6f8f3] border border-[#dce5dc] text-xs font-bold text-[#234b4c]"
-                />
-              </div>
-
-              {chargedNum > 0 && officialNum > 0 && (
-                <div
-                  className={`p-2.5 rounded-xl text-xs ${
-                    overchargeDiff > 0
-                      ? "bg-[#fff2f2] border border-[#fca5a5] text-[#991b1b]"
-                      : "bg-[#edf5ee] border border-[#d2e4d4] text-[#234b4c]"
-                  }`}
-                >
-                  {overchargeDiff > 0 ? (
-                    <div>
-                      <p className="font-extrabold text-[12px] flex items-center gap-1">
-                        <span>Overcharged by ₹{overchargeDiff}!</span>
-                      </p>
-                      <p className="text-[10.5px] mt-0.5 leading-snug">
-                        Violation under Section 192A Motor Vehicles Act. You can dispute this charge or generate a formal grievance notice.
-                      </p>
-                      <a
-                        href="transit-defense.html"
-                        className="mt-1.5 inline-block text-[10.5px] font-bold text-[#dc2626] underline"
-                      >
-                        Open Transit Defense Locker →
-                      </a>
-                    </div>
-                  ) : (
-                    <p className="font-bold text-[11px] text-[#16a34a] flex items-center gap-1">
-                      <Check size={14} /> Charged within legal limit (₹{officialNum})
-                    </p>
-                  )}
-                </div>
-              )}
-            </div>
-          </div>
-
-          {/* Transparent Rate Breakdown */}
+          {/* Source and Calculation Disclosure */}
           <div className="bg-[#fbfcf8] border border-[#dce5dc] rounded-3xl p-5 shadow-sm text-xs space-y-2">
-            <h3 className="font-bold text-xs text-[#234b4c] uppercase tracking-wider pb-2 border-b border-[#e5ece3]">
-              Statutory Formula
-            </h3>
-            <div className="flex justify-between text-[#78908a]">
-              <span>Formula:</span>
-              <span className="font-semibold text-[#234b4c] text-right truncate max-w-[150px]">
-                {fareParts.formulaDesc}
+            <button
+              type="button"
+              onClick={() => setShowSourceDetails((prev) => !prev)}
+              className="w-full flex items-center justify-between font-bold text-xs text-[#234b4c] uppercase tracking-wider pb-2 border-b border-[#e5ece3]"
+            >
+              <span>View Source &amp; Calculation</span>
+              <span className="text-[10px] text-[#557b72]">{showSourceDetails ? "Hide" : "Show"}</span>
+            </button>
+            <div className="flex justify-between text-[#78908a] gap-2">
+              <span>Vehicle Category:</span>
+              <span className="font-semibold text-[#234b4c] text-right">{chosenVehicle.label}</span>
+            </div>
+            <div className="flex justify-between text-[#78908a] gap-2">
+              <span>Charge Basis:</span>
+              <span className="font-semibold text-[#234b4c] text-right">
+                {fareParts.chargeBasisLabel || (chosenVehicle.isPerSeat ? "Per passenger" : "Whole vehicle")}
               </span>
             </div>
-            <div className="flex justify-between text-[#78908a]">
-              <span>Permit Class:</span>
-              <span className="font-semibold text-[#234b4c]">{chosenVehicle.badge}</span>
+            <div className="flex justify-between text-[#78908a] gap-2">
+              <span>Route Applicability:</span>
+              <span className="font-semibold text-[#234b4c] text-right">
+                {matchedCorridor ? `Verified corridor (${matchedCorridor.id})` : "Estimated distance — stage schedule not verified"}
+              </span>
             </div>
-            <div className="flex justify-between text-[#78908a]">
-              <span>Total Route KM:</span>
+            <div className="flex justify-between text-[#78908a] gap-2">
+              <span>Distance Input:</span>
               <span className="font-semibold text-[#234b4c]">{distance || 0} KM</span>
             </div>
-            <div className="pt-2 border-t border-[#e5ece3] flex justify-between font-bold text-[#234b4c]">
-              <span>Guaranteed Ceiling:</span>
-              <span className="text-[#d36b3d]">{displayFare ? `₹${displayFare}` : "—"}</span>
-            </div>
+            {showSourceDetails && (
+              <div className="pt-2 border-t border-[#e5ece3] space-y-1.5 text-[11px] text-[#557b72]">
+                <p>
+                  <strong className="text-[#234b4c]">Notification &amp; Date:</strong>{" "}
+                  {fareParts?.provenance?.notificationNumber
+                    ? `${fareParts.provenance.notificationNumber} (${fareParts.provenance.notificationDate})`
+                    : "S.O. 126 (29 Apr 2026) PDF verification pending"}
+                </p>
+                <p>
+                  <strong className="text-[#234b4c]">Schedule Version:</strong>{" "}
+                  {syncState?.activeScheduleId || "Unavailable"}
+                  {syncState?.lastSyncedAt ? ` (Last checked: ${new Date(syncState.lastSyncedAt).toLocaleDateString()})` : ""}
+                </p>
+                <p className="text-[10.5px] leading-snug">
+                  <strong className="text-[#234b4c]">Limitation:</strong>{" "}
+                  {isVerifiedTariff
+                    ? "Cited benchmark reflects statutory maximums where applicable; local orders, waiting, or luggage rules may vary."
+                    : "Tariff data is currently marked needs_review until the official S.O. 126 Gazette PDF and STA schedules are inspected."}
+                </p>
+              </div>
+            )}
           </div>
         </div>
 

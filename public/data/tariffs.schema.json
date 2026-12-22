@@ -102,7 +102,25 @@
   "definitions": {
     "tariffEntry": {
       "type": "object",
-      "required": ["calculationType", "currency", "derivation"],
+      "required": [
+        "calculationType",
+        "currency",
+        "verificationStatus",
+        "serviceModel",
+        "chargeBasis",
+        "applicableCategoryLabel",
+        "applicableGeography",
+        "notificationNumber",
+        "notificationDate",
+        "officialSourceUrl",
+        "scheduleReference",
+        "effectiveFrom",
+        "effectiveTo",
+        "verifiedBy",
+        "verifiedAt",
+        "sourceFileHash",
+        "derivation"
+      ],
       "additionalProperties": false,
       "properties": {
         "calculationType": {
@@ -119,6 +137,33 @@
           "type": "string",
           "enum": ["INR"]
         },
+        "verificationStatus": {
+          "type": "string",
+          "enum": ["draft", "verified", "superseded", "rejected", "needs_review"]
+        },
+        "serviceModel": {
+          "type": "string",
+          "enum": ["stage_carriage", "contract_carriage", "feeder_carriage", "other"]
+        },
+        "chargeBasis": {
+          "type": "string",
+          "enum": ["per_passenger", "whole_vehicle", "first_km_plus_subsequent", "stage_slab"]
+        },
+        "applicableCategoryLabel": { "type": "string", "minLength": 1 },
+        "applicableGeography": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string" }
+        },
+        "notificationNumber": { "type": ["string", "null"] },
+        "notificationDate": { "type": ["string", "null"] },
+        "officialSourceUrl": { "type": ["string", "null"] },
+        "scheduleReference": { "type": ["string", "null"] },
+        "effectiveFrom": { "type": ["string", "null"] },
+        "effectiveTo": { "type": ["string", "null"] },
+        "verifiedBy": { "type": ["string", "null"] },
+        "verifiedAt": { "type": ["string", "null"] },
+        "sourceFileHash": { "type": ["string", "null"] },
         "perKm": { "type": "number", "minimum": 0 },
         "firstKm": { "type": "number", "minimum": 0 },
         "subsequentKm": { "type": "number", "minimum": 0 },

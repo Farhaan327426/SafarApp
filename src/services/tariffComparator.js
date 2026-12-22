@@ -3,6 +3,8 @@
  * Compares two tariff schedules, resolves statutory precedence, and computes fare deltas.
  */
 
+const TERRAIN_KEYS = ['kashmir-plain', 'kashmir-hill', 'jammu-plain', 'jammu-hill'];
+
 /**
  * Resolves precedence between two schedules based on effectiveFrom and amendmentSequence.
  * @param {import('../types/transit').TariffSchedule} current
@@ -101,21 +103,18 @@ export function compareTariffSchedules(current, incoming) {
         vehicleDelta.changes.perKm = { old: cur.perKm, new: inc.perKm };
       }
     } else if (cur.calculationType === 'TERRAIN_RATE') {
-      if (
-        cur.minFare !== inc.minFare ||
-        cur.ratesByTerrain?.plain !== inc.ratesByTerrain?.plain ||
-        cur.ratesByTerrain?.hilly !== inc.ratesByTerrain?.hilly
-      ) {
+      if (cur.minFare !== inc.minFare) {
         hasChange = true;
         vehicleDelta.changes.minFare = { old: cur.minFare, new: inc.minFare };
-        vehicleDelta.changes.plain = {
-          old: cur.ratesByTerrain.plain,
-          new: inc.ratesByTerrain.plain
-        };
-        vehicleDelta.changes.hilly = {
-          old: cur.ratesByTerrain.hilly,
-          new: inc.ratesByTerrain.hilly
-        };
+      }
+      for (const terrainKey of TERRAIN_KEYS) {
+        if (cur.ratesByTerrain?.[terrainKey] !== inc.ratesByTerrain?.[terrainKey]) {
+          hasChange = true;
+          vehicleDelta.changes[terrainKey] = {
+            old: cur.ratesByTerrain?.[terrainKey],
+            new: inc.ratesByTerrain?.[terrainKey]
+          };
+        }
       }
     }
 

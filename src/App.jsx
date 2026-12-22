@@ -46,8 +46,13 @@ import {
   filterEligibleVehicles,
   getVehicleRouteViability,
 } from "./data/transitZones.js";
-import { useFareCalculator } from "./hooks/useFareCalculator.js";
+import { useFareCalculator, calculateFareQuote } from "./hooks/useFareCalculator.js";
 import { useTariffSync } from "./hooks/useTariffSync.js";
+import { tariffSyncService } from "./services/tariffSyncService.js";
+import { countVerifiedTariffs } from "./services/tariffValidator.js";
+import { getVehicleReconciliationSheet } from "./data/vehicleRegistry.js";
+import { getGroupedContacts } from "./data/contacts.js";
+import { isFeatureEnabled } from "./services/featureFlags.js";
 import { OfflineStatusBanner } from "./components/OfflineStatusBanner.js";
 import corridorsData from "../public/data/corridors.json";
 
@@ -67,7 +72,7 @@ const vehicleOptions = [
     category: "ev",
     label: "E-Rickshaw",
     sublabel: "4-Seater Local Rickshaw",
-    detail: "Official flat rate: ₹15/km per passenger or local hop",
+    detail: "Local feeder category — tariff verification pending S.O. 126 PDF",
     icon: Zap,
     calcType: "e-rickshaw",
     base: 15,
@@ -88,7 +93,7 @@ const vehicleOptions = [
     permitType: "municipal-feeder",
     label: "E-Auto",
     sublabel: "Electric Auto Rickshaw",
-    detail: "Official statutory tariff: ₹25 for first 1 km, then ₹20/km",
+    detail: "Metered EV category — tariff verification pending S.O. 126 PDF",
     icon: Zap,
     calcType: "e-auto",
     base: 25,
@@ -124,7 +129,7 @@ const vehicleOptions = [
   },
   {
     key: "vikram-tempo",
-    id: "vikram",
+    id: "vikram-tempo",
     name: "Vikram Tempo",
     category: "shared",
     permitType: "stage-carriage",
@@ -151,7 +156,7 @@ const vehicleOptions = [
     permitType: "stage-carriage",
     label: "Matador (Mini Bus)",
     sublabel: "Tata 407 / Mini Bus",
-    detail: "Official rate: ₹1.64/km (Kashmir Plain) · ₹1.88/km (Hilly)",
+    detail: "Urban & suburban stage carriage — tariff verification pending",
     icon: BusFront,
     calcType: "stage-carriage",
     base: 10,
@@ -172,7 +177,7 @@ const vehicleOptions = [
     permitType: "stage-carriage",
     label: "Private Bus",
     sublabel: "32+ Seater Stage Bus",
-    detail: "Official rate: ₹1.12/km (Jammu Plain) · ₹1.40-₹1.64/km (Kashmir)",
+    detail: "Inter-district stage bus — tariff verification pending",
     icon: BusFront,
     calcType: "stage-carriage-big",
     base: 10,
@@ -214,7 +219,7 @@ const vehicleOptions = [
     permitType: "contract-tourist",
     label: "Tempo Traveler",
     sublabel: "14-Seater Traveler",
-    detail: "Official tariff: ₹2.25/km per seat (Shared) or ₹29.00/km (Full Charter)",
+    detail: "Group tourist maxi-cab — tariff verification pending",
     icon: BusFront,
     calcType: "tourist-group",
     base: 0,
@@ -236,7 +241,7 @@ const vehicleOptions = [
     permitType: "metered-auto",
     label: "Auto Rickshaw",
     sublabel: "Standard 3-Wheeler Auto",
-    detail: "Official rate: ₹45 for first 2 km, then ₹7.40/km",
+    detail: "Standard 3-wheeler auto — tariff verification pending",
     icon: CarFront,
     calcType: "metered-auto",
     base: 45,
@@ -250,46 +255,46 @@ const vehicleOptions = [
     operationalZone: VEHICLE_OPERATIONAL_ZONES["auto"].operationalZone,
   },
   {
-    key: "taxi",
-    id: "taxi",
-    name: "Sedan Taxi",
+    key: "taxi-sedan",
+    id: "taxi-sedan",
+    name: "Contract Taxi (Base Model / Sedan)",
     category: "taxi",
     permitType: "contract-tourist",
     label: "Sedan Taxi",
     sublabel: "Dzire / Etios (Private Cab)",
-    detail: "Official 18% hiked contract hire: ₹140 base + ₹14.50/km",
+    detail: "Base-model contract carriage — tariff verification pending",
     icon: CarFront,
     calcType: "standard",
-    base: 140,
-    perKm: 14.5,
+    base: 120,
+    perKm: 18,
     capacity: "Entire Vehicle (4+1)",
     badge: "Private Cab",
     isPerSeat: false,
     seatsMultiplier: 1,
     color: "#3e6b8a",
     districtFootprint: "Dedicated Point-to-Point, Airport Transfers & Inter-District",
-    operationalZone: VEHICLE_OPERATIONAL_ZONES["taxi"].operationalZone,
+    operationalZone: VEHICLE_OPERATIONAL_ZONES["taxi-sedan"].operationalZone,
   },
   {
-    key: "suv-taxi",
-    id: "suv-taxi",
-    name: "SUV Taxi",
+    key: "taxi-suv",
+    id: "taxi-suv",
+    name: "Premium Tourist Taxi (SUV)",
     category: "taxi",
     permitType: "contract-tourist",
     label: "SUV Taxi",
     sublabel: "Innova / Scorpio (Private Cab)",
-    detail: "Official 18% hiked tourist contract hire: ₹220 base + ₹21.00/km",
+    detail: "Premium tourist maxi-cab — tariff verification pending",
     icon: CarFront,
     calcType: "standard",
-    base: 220,
-    perKm: 21.0,
+    base: 155,
+    perKm: 24,
     capacity: "Entire Vehicle (6+1 / 7+1)",
     badge: "Tourist SUV",
     isPerSeat: false,
     seatsMultiplier: 1,
     color: "#28536b",
     districtFootprint: "All J&K Alpine Circuits, Airport Transfers & Long-Distance",
-    operationalZone: VEHICLE_OPERATIONAL_ZONES["suv-taxi"].operationalZone,
+    operationalZone: VEHICLE_OPERATIONAL_ZONES["taxi-suv"].operationalZone,
   },
 ];
 
@@ -791,6 +796,21 @@ function resolveRouteInfo(loc1, loc2, userRegionOverride = null) {
       (c.origin.toLowerCase() === s2.toLowerCase() && c.destination.toLowerCase() === s1.toLowerCase())
   );
 
+  // Check exact match in route presets
+  const presetMatch = routePresets.find(
+    (r) =>
+      (r.from.toLowerCase() === s1.toLowerCase() && r.to.toLowerCase() === s2.toLowerCase()) ||
+      (r.from.toLowerCase() === s2.toLowerCase() && r.to.toLowerCase() === s1.toLowerCase())
+  );
+
+  const profile = resolveRouteProfile(
+    s1,
+    s2,
+    Boolean(corridorMatch || presetMatch),
+    presetMatch?.routeProfile || null,
+    userRegionOverride
+  );
+
   if (corridorMatch) {
     return {
       distance: corridorMatch.roadNetworkDistance,
@@ -801,24 +821,10 @@ function resolveRouteInfo(loc1, loc2, userRegionOverride = null) {
       highway: corridorMatch.name,
       stops: corridorMatch.stages.map((s) => s.stopName),
       isPreset: true,
+      routeVerified: true,
       routeProfile: profile,
     };
   }
-
-  // Check exact match in verified route presets
-  const presetMatch = routePresets.find(
-    (r) =>
-      (r.from.toLowerCase() === s1.toLowerCase() && r.to.toLowerCase() === s2.toLowerCase()) ||
-      (r.from.toLowerCase() === s2.toLowerCase() && r.to.toLowerCase() === s1.toLowerCase())
-  );
-
-  const profile = resolveRouteProfile(
-    s1,
-    s2,
-    Boolean(presetMatch),
-    presetMatch?.routeProfile || null,
-    userRegionOverride
-  );
 
   if (s1.toLowerCase() === s2.toLowerCase()) {
     const tariffTerrain = profile?.region === "jammu" ? "jammu-plain" : "kashmir-plain";
@@ -913,11 +919,11 @@ function resolveRouteInfo(loc1, loc2, userRegionOverride = null) {
   };
 }
 
-const recentEstimatesList = [
+const sampleRoutesList = [
   {
     route: "Srinagar → Gulmarg",
-    meta: "51 KM • Mountain Pass • 1h 35m",
-    amount: "₹96 / seat",
+    meta: "Sample route — not live or verified journey data • 51 KM • Mountain Pass",
+    amount: "Sample route (tariff verification pending)",
     from: "Srinagar",
     to: "Gulmarg",
     distance: 51,
@@ -925,8 +931,8 @@ const recentEstimatesList = [
   },
   {
     route: "Jammu → Katra",
-    meta: "49 KM • Expressway Foothills • 1h 14m",
-    amount: "₹180 / seat",
+    meta: "Sample route — not live or verified journey data • 49 KM • Expressway Foothills",
+    amount: "Sample route (tariff verification pending)",
     from: "Jammu",
     to: "Katra",
     distance: 49,
@@ -934,8 +940,8 @@ const recentEstimatesList = [
   },
   {
     route: "Lal Chowk → Dal Lake (Dalgate)",
-    meta: "4 KM • City Lake Boulevard • 10m",
-    amount: "₹60 flat",
+    meta: "Sample route — not live or verified journey data • 4 KM • City Lake Boulevard",
+    amount: "Sample route (tariff verification pending)",
     from: "Lal Chowk",
     to: "Dal Lake (Dalgate)",
     distance: 4,
@@ -943,8 +949,8 @@ const recentEstimatesList = [
   },
   {
     route: "Anantnag → Srinagar",
-    meta: "53 KM • NH-44 Valley Expressway • 1h 20m",
-    amount: "₹87 / seat",
+    meta: "Sample route — not live or verified journey data • 53 KM • NH-44 Valley Corridor",
+    amount: "Sample route (tariff verification pending)",
     from: "Anantnag",
     to: "Srinagar",
     distance: 53,
@@ -1077,6 +1083,11 @@ export default function App() {
 
   const syncState = useTariffSync();
   const tariffEntry = syncState.tariffs?.[chosenVehicle?.key || chosenVehicle?.id] || null;
+  const verifiedTariffCount = countVerifiedTariffs(syncState.tariffs);
+  const reconciliationSheet = useMemo(
+    () => getVehicleReconciliationSheet(syncState.tariffs),
+    [syncState.tariffs]
+  );
 
   const matchedCorridor = useMemo(() => {
     if (!from.trim() || !to.trim()) return null;
@@ -1092,8 +1103,8 @@ export default function App() {
     );
   }, [from, to]);
 
-  // Statutory Fare Computations via useFareCalculator Hook
-  const { fareParts, displayFare, priceMode, setPriceMode } = useFareCalculator({
+  // Statutory Fare Computations via useFareCalculator Hook (fails closed unless verified)
+  const { fareParts, displayFare, fareState, priceMode, setPriceMode } = useFareCalculator({
     vehicle: chosenVehicle,
     distance,
     terrainRegion: matchedCorridor?.tariffTerrain || terrainRegion,
@@ -1101,8 +1112,26 @@ export default function App() {
     to,
     eligibleVehicles,
     tariffEntry,
+    routeVerified: Boolean(matchedCorridor),
     enabled: Boolean(hasRoute && chosenVehicle && syncState.dataFreshness !== 'NO_DATA')
   });
+
+  const getVehicleQuote = (targetVehicle) => {
+    if (!targetVehicle) return null;
+    const targetEntry = syncState.tariffs?.[targetVehicle.key || targetVehicle.id] || null;
+    return calculateFareQuote({
+      vehicle: targetVehicle,
+      distance,
+      terrainRegion: matchedCorridor?.tariffTerrain || terrainRegion,
+      from,
+      to,
+      eligibleVehicles,
+      tariffEntry: targetEntry,
+      routeVerified: Boolean(matchedCorridor),
+      enabled: Boolean(hasRoute && syncState.dataFreshness !== 'NO_DATA'),
+      priceMode
+    });
+  };
 
   const activePresets = useMemo(() => {
     if (vehicle === "tata-magic") {
@@ -1250,14 +1279,18 @@ export default function App() {
 
   const handleShare = () => {
     let text = "";
-    if (hasRoute && !fareParts.isViable) {
-      text = `Safar Advisory: ${chosenVehicle.label} does not service ${from} to ${to} (${distance} km). Recommended: ${fareParts.viability.alternativeName}. Check official J&K transit rates on Safar.`;
+    if (!hasRoute) {
+      text = "SAFAR J&K Passenger Fare & Route Reference: select an origin and destination to check applicable tariffs.";
+    } else if (!fareParts.isViable) {
+      text = `SAFAR Route Advisory: ${chosenVehicle.label} is not listed for ${from} to ${to} (${distance} km). Alternative: ${fareParts.viability.alternativeName}.`;
+    } else if (!fareParts.isVerifiedTariff || displayFare === null) {
+      text = `SAFAR Reference: ${from} to ${to} (${distance} km) via ${chosenVehicle.label}. We cannot verify this fare yet (tariff pending Gazette PDF verification).`;
     } else {
-      text = `Safar Fare Estimate: ${from} to ${to} (${distance} km) via ${chosenVehicle.label} is ₹${displayFare}. Official J&K transit rates on Safar.`;
+      text = `SAFAR Fare Benchmark: ${from} to ${to} (${distance} km) via ${chosenVehicle.label} is ₹${displayFare} (${fareParts.chargeBasisLabel}; source: ${fareParts?.provenance?.notificationNumber || "cited schedule"}). Not a government-issued ticket.`;
     }
     if (navigator.clipboard) {
       navigator.clipboard.writeText(text);
-      showToast("Fare & route details copied to clipboard!");
+      showToast("Fare reference copied to clipboard!");
     } else {
       showToast("Ready to share!");
     }
@@ -1333,8 +1366,10 @@ export default function App() {
           <nav className="hidden lg:flex items-center gap-1.5 bg-[#eaf0e9]/80 p-1 rounded-2xl border border-[#dce5dc]">
             {[
               { label: "Fare calculator", icon: Calculator },
-              { label: "Recent estimates", icon: Clock3 },
-              { label: "Official rate card", icon: FileText },
+              ...(isFeatureEnabled("sampleRecentEstimates")
+                ? [{ label: "Sample routes", icon: Clock3 }]
+                : []),
+              { label: "Tariff reconciliation", icon: FileText },
             ].map((item) => {
               const Icon = item.icon;
               const active = activeNav === item.label;
@@ -1395,27 +1430,32 @@ export default function App() {
               </button>
             </div>
 
-            <div className="hidden xl:flex items-center gap-2 px-3 py-1.5 rounded-xl bg-[#edf5ee] border border-[#d2e4d4] text-[11px] text-[#426a54] font-medium">
-              <span className="relative flex h-2 w-2">
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#529b68] opacity-75"></span>
-                <span className="relative inline-flex rounded-full h-2 w-2 bg-[#529b68]"></span>
-              </span>
-              <span>2026 Revised Rates</span>
+            <div className="hidden xl:flex items-center gap-2 px-3 py-1.5 rounded-xl bg-amber-50 border border-amber-200 text-[11px] text-amber-900 font-medium">
+              <span className="relative flex h-2 w-2 rounded-full bg-amber-500"></span>
+              <span>{verifiedTariffCount}/11 Tariffs Verified</span>
             </div>
 
-            {/* Official Unified Help & Passenger Rights Toggle */}
+            {/* Help, Passenger Rights & Verified Contacts Toggle */}
             <button
               id="helpModalTriggerBtn"
               onClick={() => setShowHelpModal((prev) => !prev)}
               className="flex items-center gap-1.5 px-3 py-2 text-xs font-semibold rounded-xl text-[#345657] bg-[#f0f4ee] hover:bg-[#e4ece2] border border-[#dce5dc] transition cursor-pointer shadow-xs"
-              title="SAFAR Official Help, Passenger Rights & Helplines"
+              title="SAFAR Help, Passenger Information & Verified Contacts"
             >
               <CircleHelp size={16} className="text-[#d36b3d]" />
-              <span className="hidden xs:inline">Help &amp; Rights</span>
+              <span className="hidden xs:inline">Help &amp; Contacts</span>
             </button>
           </div>
         </div>
       </header>
+
+      <OfflineStatusBanner
+        networkCondition={syncState.networkCondition}
+        dataFreshness={syncState.dataFreshness}
+        activeScheduleId={syncState.activeScheduleId}
+        lastSyncedAt={syncState.lastSyncedAt}
+        onRetry={() => tariffSyncService.sync(true)}
+      />
 
       {/* Mobile Drawer Navigation */}
       {mobileNavOpen && (
@@ -1440,9 +1480,11 @@ export default function App() {
 
             <nav className="mt-6 space-y-1.5 flex-1">
               {[
-                { label: "Fare calculator", icon: Calculator, desc: "Instant trip cost estimate" },
-                { label: "Recent estimates", icon: Clock3, desc: "Your recent route calculations" },
-                { label: "Official rate card", icon: FileText, desc: "Government SRO rules & rights" },
+                { label: "Fare calculator", icon: Calculator, desc: "Check applicable benchmark" },
+                ...(isFeatureEnabled("sampleRecentEstimates")
+                  ? [{ label: "Sample routes", icon: Clock3, desc: "Sample route — not live data" }]
+                  : []),
+                { label: "Tariff reconciliation", icon: FileText, desc: "11-category source status" },
               ].map((item) => {
                 const Icon = item.icon;
                 const active = activeNav === item.label;
@@ -1513,6 +1555,7 @@ export default function App() {
               contextAlerts={contextAlerts}
               fareParts={fareParts}
               displayFare={displayFare}
+              fareState={fareState}
               priceMode={priceMode}
               setPriceMode={setPriceMode}
               handleShare={handleShare}
@@ -1521,6 +1564,9 @@ export default function App() {
               setInspectedVehicleKey={setInspectedVehicleKey}
               showToast={showToast}
               hasRoute={hasRoute}
+              getVehicleQuote={getVehicleQuote}
+              matchedCorridor={matchedCorridor}
+              syncState={syncState}
             />
           ) : (
             <div className={isScreenMobile ? "w-full" : "max-w-md mx-auto py-2"}>
@@ -1573,25 +1619,33 @@ export default function App() {
                 setInspectedVehicleKey={setInspectedVehicleKey}
                 showToast={showToast}
                 hasRoute={hasRoute}
+                getVehicleQuote={getVehicleQuote}
+                matchedCorridor={matchedCorridor}
+                syncState={syncState}
               />
             </div>
           )
         )}
 
-        {activeNav === "Recent estimates" && (
+        {activeNav === "Sample routes" && isFeatureEnabled("sampleRecentEstimates") && (
           <div className="bg-[#fbfcf8] border border-[#dce5dc] rounded-3xl p-6 sm:p-8 shadow-sm">
-            <h2 className="text-xl font-extrabold text-[#234b4c] pb-4 border-b border-[#e5ece3]">
-              Recent Calculations
-            </h2>
+            <div className="pb-4 border-b border-[#e5ece3]">
+              <h2 className="text-xl font-extrabold text-[#234b4c]">
+                Sample Routes (Reference Examples Only)
+              </h2>
+              <p className="text-xs text-amber-800 bg-amber-50 border border-amber-200 rounded-xl px-3 py-2 mt-2 font-semibold">
+                Sample route — not live or verified journey data. Select a route to check current tariff verification status.
+              </p>
+            </div>
             <div className="mt-6 space-y-3">
-              {recentEstimatesList.map((item) => (
-                <div key={item.route} className="p-4 rounded-2xl bg-[#f8faf6] border border-[#e2eae0] flex justify-between items-center">
+              {sampleRoutesList.map((item) => (
+                <div key={item.route} className="p-4 rounded-2xl bg-[#f8faf6] border border-[#e2eae0] flex justify-between items-center gap-3">
                   <div>
                     <h4 className="font-bold text-sm text-[#234b4c]">{item.route}</h4>
                     <p className="text-xs text-[#78908a]">{item.meta}</p>
                   </div>
                   <div className="flex items-center gap-4">
-                    <span className="text-base font-extrabold text-[#d36b3d]">{item.amount}</span>
+                    <span className="text-xs font-bold text-amber-800">{item.amount}</span>
                     <button
                       onClick={() => {
                         setFrom(item.from);
@@ -1600,9 +1654,9 @@ export default function App() {
                         setVehicle(item.vehicleKey);
                         setActiveNav("Fare calculator");
                       }}
-                      className="px-3 py-1.5 bg-[#234b4c] text-[#f4f6ed] text-xs font-bold rounded-xl"
+                      className="px-3 py-1.5 bg-[#234b4c] text-[#f4f6ed] text-xs font-bold rounded-xl shrink-0"
                     >
-                      Recalculate
+                      Load Sample
                     </button>
                   </div>
                 </div>
@@ -1611,81 +1665,58 @@ export default function App() {
           </div>
         )}
 
-        {activeNav === "Official rate card" && (
+        {activeNav === "Tariff reconciliation" && (
           <div className="bg-[#fbfcf8] border border-[#dce5dc] rounded-3xl p-6 sm:p-8 shadow-sm">
             <div className="pb-4 border-b border-[#e5ece3]">
               <h2 className="text-xl font-extrabold text-[#234b4c]">
-                Official J&K Transport Fare Schedules (Revised 2026 Gazette)
+                11-Category Tariff Source Reconciliation
               </h2>
               <p className="text-xs text-[#78908a] mt-1">
-                Mandatory maximum fare ceiling rates for all commercial passenger vehicles across Jammu & Kashmir.
+                SAFAR displays statutory fares only after the complete notification chain (SRO-341 / S.O. 97 / S.O. 126 PDF &amp; STA/TC schedules) is verified. Categories marked <strong className="text-amber-800">needs_review</strong> fail closed in the calculator.
               </p>
             </div>
             <div className="mt-6 overflow-x-auto">
               <table className="w-full text-left text-xs border-collapse">
                 <thead>
                   <tr className="border-b border-[#dce5dc] text-[#78908a] uppercase text-[10px]">
-                    <th className="py-3 px-4">Vehicle Category</th>
-                    <th className="py-3 px-4">Official Rate Rule</th>
-                    <th className="py-3 px-4">Standard Slabs</th>
-                    <th className="py-3 px-4">Transit Applicability</th>
+                    <th className="py-3 px-4">Canonical ID &amp; Category</th>
+                    <th className="py-3 px-4">Legal Category</th>
+                    <th className="py-3 px-4">Service Model &amp; Basis</th>
+                    <th className="py-3 px-4">Tariff Source</th>
+                    <th className="py-3 px-4">Public Status</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[#eaf0e9] font-medium text-[#345657]">
-                  <tr className="bg-[#edf5ee]/40">
-                    <td className="py-3.5 px-4 font-bold text-[#234b4c]">E-Rickshaw (Toto / Cart)</td>
-                    <td className="py-3.5 px-4">Flat ₹15 per km</td>
-                    <td className="py-3.5 px-4">Up to 4 passengers</td>
-                    <td className="py-3.5 px-4">Local colony & market hubs</td>
-                  </tr>
-                  <tr className="bg-[#edf5ee]/40">
-                    <td className="py-3.5 px-4 font-bold text-[#234b4c]">E-Auto (Electric 3-Wheeler)</td>
-                    <td className="py-3.5 px-4">₹25 (1st km) + ₹20/km subsequent</td>
-                    <td className="py-3.5 px-4">Up to 3 passengers</td>
-                    <td className="py-3.5 px-4">Urban green commuting</td>
-                  </tr>
-                  <tr>
-                    <td className="py-3.5 px-4 font-bold text-[#234b4c]">Tata Magic / Local 4-Wheeler</td>
-                    <td className="py-3.5 px-4">Stage slabs: ₹9 (3km), ₹14 (5km), ₹17 (10km), ₹20 (15km), ₹26 (20km)</td>
-                    <td className="py-3.5 px-4">6 to 8 seats</td>
-                    <td className="py-3.5 px-4">50% concession for distance &gt;20km</td>
-                  </tr>
-                  <tr>
-                    <td className="py-3.5 px-4 font-bold text-[#234b4c]">Mini Bus (Matador / 407)</td>
-                    <td className="py-3.5 px-4">₹1.64/km (Kashmir Plain) · ₹1.88/km (Hill)</td>
-                    <td className="py-3.5 px-4">Per seat (18-24)</td>
-                    <td className="py-3.5 px-4">Local high-frequency stage route</td>
-                  </tr>
-                  <tr>
-                    <td className="py-3.5 px-4 font-bold text-[#234b4c]">Private 2+2 Big Bus</td>
-                    <td className="py-3.5 px-4">₹1.12/km (Jammu Plain) · ₹1.40/km (Kashmir) · ₹1.59/km (Hill)</td>
-                    <td className="py-3.5 px-4">Per seat (32+)</td>
-                    <td className="py-3.5 px-4">Long distance stage carriage</td>
-                  </tr>
-                  <tr>
-                    <td className="py-3.5 px-4 font-bold text-[#234b4c]">Auto-Rickshaw (Petrol/CNG)</td>
-                    <td className="py-3.5 px-4">₹45 for first 2 km, then ₹7.40/km</td>
-                    <td className="py-3.5 px-4">Up to 3 passengers</td>
-                    <td className="py-3.5 px-4">City & town limits</td>
-                  </tr>
-                  <tr>
-                    <td className="py-3.5 px-4 font-bold text-[#234b4c]">Shared Maxi-Cab (Sumo/Bolero)</td>
-                    <td className="py-3.5 px-4">₹35 Base + ₹5.20 / passenger-km</td>
-                    <td className="py-3.5 px-4">4+1 to 7+1</td>
-                    <td className="py-3.5 px-4">Inter-district corridors</td>
-                  </tr>
-                  <tr>
-                    <td className="py-3.5 px-4 font-bold text-[#234b4c]">Standard Sedan Taxi (+18% Hiked)</td>
-                    <td className="py-3.5 px-4">₹140 Base + ₹14.50 / km</td>
-                    <td className="py-3.5 px-4">Entire vehicle (4+1)</td>
-                    <td className="py-3.5 px-4">Contract carriage (Dzire/Etios)</td>
-                  </tr>
-                  <tr>
-                    <td className="py-3.5 px-4 font-bold text-[#234b4c]">Premium Tourist SUV (+18% Hiked)</td>
-                    <td className="py-3.5 px-4">₹220 Base + ₹21.00 / km</td>
-                    <td className="py-3.5 px-4">Entire vehicle (6+1/7+1)</td>
-                    <td className="py-3.5 px-4">Innova Crysta, Scorpio, Fortuner</td>
-                  </tr>
+                  {reconciliationSheet.map((row) => (
+                    <tr key={row.categoryId} className="hover:bg-[#f4f8f4]">
+                      <td className="py-3.5 px-4">
+                        <div className="font-bold text-[#234b4c]">{row.displayName}</div>
+                        <div className="text-[10px] font-mono text-[#78908a]">{row.categoryId}</div>
+                      </td>
+                      <td className="py-3.5 px-4 text-[11px]">{row.legalCategory}</td>
+                      <td className="py-3.5 px-4 text-[11px]">
+                        <div>{row.serviceModel}</div>
+                        <div className="text-[#78908a]">{row.chargeBasis}</div>
+                      </td>
+                      <td className="py-3.5 px-4 text-[11px]">
+                        <div>{row.tariffSource}</div>
+                        {row.scheduleReference && (
+                          <div className="text-[#78908a]">{row.scheduleReference}</div>
+                        )}
+                      </td>
+                      <td className="py-3.5 px-4">
+                        <span
+                          className={`px-2 py-0.5 rounded-full text-[10px] font-bold uppercase ${
+                            row.publicStatus === "verified"
+                              ? "bg-emerald-50 text-emerald-800 border border-emerald-200"
+                              : "bg-amber-50 text-amber-800 border border-amber-200"
+                          }`}
+                        >
+                          {row.publicStatus}
+                        </span>
+                      </td>
+                    </tr>
+                  ))}
                 </tbody>
               </table>
             </div>
@@ -1701,9 +1732,9 @@ export default function App() {
             <span className="font-bold text-[#234b4c]">SAFAR</span>
             <span dir="rtl" lang="ur" className="font-semibold text-[#4a6d65]">منزل سے بہتر ہے سفر</span>
           </div>
-          <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#edf5ee] border border-[#d2e4d4] text-[#426a54] font-semibold text-[11px]" title="Gazetted baseline tariff under J&K Transport SRO-97 notification">
+          <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#edf5ee] border border-[#d2e4d4] text-[#426a54] font-semibold text-[11px]">
             <ShieldCheck size={13} className="text-[#426a54]" />
-            <span>SRO-97 Benchmark Rate</span>
+            <span>J&amp;K Passenger Fare &amp; Route Reference ({verifiedTariffCount}/11 Verified)</span>
           </div>
         </div>
       </footer>
@@ -1770,8 +1801,8 @@ export default function App() {
                             </span>
                           </div>
                           <div className="absolute top-2 right-2">
-                            <span className="text-[10.5px] font-black px-2 py-0.5 rounded-md bg-white text-[#234b4c] border border-[#dce5dc] shadow-xs">
-                              {v.calcType === "urban-stage" ? "₹8-₹18" : v.calcType === "stage-slab" ? "₹9-₹26" : `₹${v.perKm}/km`}
+                            <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-amber-50 text-amber-800 border border-amber-200 shadow-xs">
+                              {syncState.tariffs?.[v.key]?.verificationStatus || "needs_review"}
                             </span>
                           </div>
                         </div>
@@ -1843,7 +1874,7 @@ export default function App() {
 
             {/* Modal Footer */}
             <div className="p-4 border-t border-[#e2eae0] bg-[#f9faf7] flex items-center justify-between text-xs text-[#78908a]">
-              <span>Tariff source: J&K Transport Department Statutory Fare Revisions</span>
+              <span>Source status: {syncState?.activeScheduleId || "Verification pending"}</span>
               <button
                 onClick={() => setShowFleetGuide(false)}
                 className="px-4 py-2 rounded-xl bg-[#234b4c] text-[#f4f6ed] font-bold hover:bg-[#1a3839] transition"
@@ -1871,8 +1902,8 @@ export default function App() {
                 <Navigation size={20} />
               </div>
               <div>
-                <h3 className="font-bold text-lg text-[#234b4c]">SAFAR Help &amp; Passenger Rights</h3>
-                <p className="text-xs text-[#78908a]">How Safar works &amp; J&amp;K statutory protections (SRO-97)</p>
+                <h3 className="font-bold text-lg text-[#234b4c]">SAFAR Help &amp; Verified Directory</h3>
+                <p className="text-xs text-[#78908a]">How SAFAR works &amp; source-verified contacts</p>
               </div>
             </div>
 
@@ -1894,9 +1925,9 @@ export default function App() {
                   2
                 </span>
                 <div>
-                  <h4 className="font-bold text-[#234b4c]">Select Vehicle (9 J&amp;K Categories)</h4>
+                  <h4 className="font-bold text-[#234b4c]">Select Vehicle (11 Canonical Categories)</h4>
                   <p className="text-[#78908a] mt-0.5">
-                    Choose from E-Rickshaws, E-Autos, Stage-wise Tata Magic, Matadors, Buses, or Contract Taxis.
+                    Choose from E-Rickshaws, E-Autos, Petrol Autos, Tata Magic, Vikram Tempo, Matadors, Big Buses, Shared Cabs, Tempo Travelers, or Contract Taxis.
                   </p>
                 </div>
               </div>
@@ -1906,29 +1937,38 @@ export default function App() {
                   3
                 </span>
                 <div>
-                  <h4 className="font-bold text-[#234b4c]">Know Before You Board</h4>
+                  <h4 className="font-bold text-[#234b4c]">Check Applicable Benchmark</h4>
                   <p className="text-[#78908a] mt-0.5">
-                    See the transparent rate calculated according to official J&amp;K Transport Department rules so you are never overcharged.
+                    SAFAR displays sourced statutory benchmarks only when verified; unverified categories fail closed and show &ldquo;We cannot verify this fare yet&rdquo;.
                   </p>
                 </div>
               </div>
 
-              {/* Passenger Rights Section */}
+              {/* Source-Verified Contacts Section */}
               <div className="p-3.5 rounded-2xl bg-[#eaf0e9] border border-[#d2e4d4] space-y-2">
                 <div className="flex items-center gap-1.5 font-bold text-[#234b4c]">
                   <ShieldCheck size={16} className="text-[#16a34a]" />
-                  <span>Your Rights as a Commuter (SRO-97)</span>
+                  <span>Source-Verified Contacts by Organisation</span>
                 </div>
-                <ul className="list-disc pl-4 space-y-1 text-[#345657] text-[11px] leading-relaxed">
-                  <li>Drivers cannot legally demand fares above the notified statutory ceiling (Section 192A MVA).</li>
-                  <li>Stage carriage passengers are only liable for fares up to their destination stop.</li>
-                  <li>In case of overcharging or refusal, quote official SRO-97 tariff or generate an offline Fare Pass.</li>
-                </ul>
-                <div className="pt-2 border-t border-[#d2e4d4] flex flex-wrap gap-2 text-[10px] font-bold text-[#234b4c]">
-                  <span className="px-2 py-0.5 rounded-full bg-white border border-[#c3d8c6]">Police: 112</span>
-                  <span className="px-2 py-0.5 rounded-full bg-white border border-[#c3d8c6]">NH-44: 1033</span>
-                  <span className="px-2 py-0.5 rounded-full bg-white border border-[#c3d8c6]">Medical: 108</span>
-                  <span className="px-2 py-0.5 rounded-full bg-white border border-[#c3d8c6]">Women: 181</span>
+                <div className="space-y-2">
+                  {getGroupedContacts().map((group) => (
+                    <div key={group.category} className="space-y-1">
+                      <p className="text-[10px] font-extrabold uppercase text-[#234b4c]">{group.title}</p>
+                      {group.entries.map((c) => (
+                        <div key={c.id} className="p-2 rounded-xl bg-white border border-[#c3d8c6] text-[10.5px] space-y-0.5">
+                          <div className="font-bold text-[#234b4c]">{c.label}</div>
+                          <div className="text-[#557b72]">{c.purpose}</div>
+                          <div className="text-[#78908a]">Scope: {c.scopeLimitation}</div>
+                          <div className="text-[9.5px] text-[#557b72]">
+                            Verified {c.lastVerifiedAt} •{" "}
+                            <a href={c.sourceUrl} target="_blank" rel="noopener noreferrer" className="underline">
+                              Official source
+                            </a>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  ))}
                 </div>
               </div>
             </div>
@@ -1943,17 +1983,18 @@ export default function App() {
         </div>
       )}
 
-      {/* Digital Conductor Fare Pass Modal */}
+      {/* SAFAR Fare Reference Slip Modal (Not a Government-Issued Ticket) */}
       <ConductorSlipModal
         open={showConductorSlip}
         onClose={() => setShowConductorSlip(false)}
-        origin={from || "Lal Chowk"}
-        destination={to || "Hazratbal"}
-        vehicle={chosenVehicle?.label || "Shared Cab"}
-        distanceKm={Number(distance) || 0}
-        farePerSeat={displayFare || 20}
-        totalFare={displayFare || 20}
+        origin={from}
+        destination={to}
+        vehicle={chosenVehicle?.label}
+        farePerSeat={displayFare}
+        totalFare={displayFare}
         passengers={1}
+        isVerifiedTariff={Boolean(fareParts.isVerifiedTariff && displayFare !== null)}
+        tariffSource={fareParts?.provenance?.notificationNumber || "UNVERIFIED"}
       />
 
       {/* Floating Toast Notification */}

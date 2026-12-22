@@ -32,7 +32,7 @@ export const VEHICLE_VISUAL_META = {
     name: "Vikram 3-Wheeler Tempo",
     categoryLabel: "Jammu Urban Stage Shuttle",
     hallmark: "Front-snout 3-wheeler diesel tempo with canvas roof and longitudinal rear benches",
-    howToSpot: "Found exclusively across Jammu Urban areas (Satwari, Gandhi Nagar, Canal Road, Jewel, Janipur). Fixed route slabs ₹8-₹18.",
+    howToSpot: "Found across Jammu Urban areas (Satwari, Gandhi Nagar, Canal Road, Jewel, Janipur). Tariff verification pending.",
     luggage: "Light Hand Baggage only",
     idealFor: "Jammu City Intra-Urban Hubs (0–15 km)",
     tagline: "Jammu's iconic multi-passenger shared 3-wheeler",
@@ -54,10 +54,10 @@ export const VEHICLE_VISUAL_META = {
     name: "E-Auto (Mahindra Treo / Piaggio)",
     categoryLabel: "Metered Electric Auto",
     hallmark: "Aerodynamic dual-tone emerald & white closed cabin with 'EV' emblem",
-    howToSpot: "Available at Srinagar & Jammu auto stands and key intersections. Official statutory rate: ₹25 for first km, then ₹20/km.",
+    howToSpot: "Available at Srinagar & Jammu auto stands and key intersections. Tariff pending official S.O. 126 PDF verification.",
     luggage: "1-2 Small Suitcases or Duffel Bags behind rear seat",
     idealFor: "Intra-City Trips up to 12 km within municipal corporation bounds",
-    tagline: "Modern statutory metered clean electric mobility",
+    tagline: "Electric urban mobility",
     accentColor: "#237249",
     bgGradient: "from-teal-600/10 via-emerald-600/5 to-transparent",
   },
@@ -68,7 +68,7 @@ export const VEHICLE_VISUAL_META = {
     howToSpot: "Stationed at designated Municipal Auto Stands near railway stations, hospitals, and commercial markets.",
     luggage: "Up to 2 Medium Duffel Bags",
     idealFor: "City-Wide Point-to-Point Transit (1–15 km)",
-    tagline: "Reliable statutory metered transport across J&K towns",
+    tagline: "Three-wheeler transport across J&K towns",
     accentColor: "#bc8a20",
     bgGradient: "from-amber-600/10 via-yellow-600/5 to-transparent",
   },
@@ -76,7 +76,7 @@ export const VEHICLE_VISUAL_META = {
     name: "Tata Magic / Maruti Eeco",
     categoryLabel: "Suburban Feeder Van",
     hallmark: "White compact passenger minivan with sliding side passenger door",
-    howToSpot: "Frequent feeder routes in Baramulla, Sopore, Kupwara, Outer Jammu & rural ring roads. Fixed stage slabs ₹9 to ₹26.",
+    howToSpot: "Frequent feeder routes in Baramulla, Sopore, Kupwara, Outer Jammu & rural ring roads. Tariff verification pending.",
     luggage: "Medium (Under seat & small boot storage)",
     idealFor: "Semi-Urban & Rural Connector Routes (3–20 km)",
     tagline: "Comfortable high-frequency suburban shared shuttle",
@@ -105,18 +105,18 @@ export const VEHICLE_VISUAL_META = {
     accentColor: "#2c5282",
     bgGradient: "from-blue-600/10 via-indigo-600/5 to-transparent",
   },
-  "taxi": {
+  "taxi-sedan": {
     name: "Sedan Taxi (Dzire / Etios)",
     categoryLabel: "Private Contract Tourist Cab",
     hallmark: "White/Silver modern compact sedan with yellow commercial plate / taxi badge",
     howToSpot: "Available at Airport Taxi stands, tourist taxi unions, hotels, and pre-paid counters across Srinagar, Jammu & Katra.",
     luggage: "Full Sedan Boot (3-4 suitcases comfortably)",
     idealFor: "Airport Transfers, Point-to-Point City Rides & Family Tours",
-    tagline: "Private point-to-point comfort with official government tariff",
+    tagline: "Private point-to-point contract cab hire",
     accentColor: "#3e6b8a",
     bgGradient: "from-sky-600/10 via-slate-600/5 to-transparent",
   },
-  "suv-taxi": {
+  "taxi-suv": {
     name: "SUV Taxi (Innova / Scorpio)",
     categoryLabel: "Alpine Tourist SUV",
     hallmark: "Silver/Graphite Toyota Innova Crysta or Scorpio with sleek roof luggage rack",
@@ -726,9 +726,9 @@ export default function VehicleIllustration({ vehicleKey, className = "w-full h-
       return <PrivateBusIllustration className={className} />;
     case "force-traveler":
       return <ForceTravelerIllustration className={className} />;
-    case "taxi":
+    case "taxi-sedan":
       return <SedanTaxiIllustration className={className} />;
-    case "suv-taxi":
+    case "taxi-suv":
       return <SUVTaxiIllustration className={className} />;
     default:
       return <TataSumoIllustration className={className} />;

@@ -7,7 +7,7 @@
 // 1. Vehicle-Zone Truth Table (All 11 Categories)
 export const VEHICLE_OPERATIONAL_ZONES = {
   "vikram-tempo": {
-    id: "vikram",
+    id: "vikram-tempo",
     name: "Vikram Tempo",
     operationalZone: {
       region: ["jammu"],
@@ -87,18 +87,18 @@ export const VEHICLE_OPERATIONAL_ZONES = {
       districts: ["all"]
     }
   },
-  "taxi": {
-    id: "taxi",
-    name: "Sedan Taxi",
+  "taxi-sedan": {
+    id: "taxi-sedan",
+    name: "Contract Taxi (Base Model / Sedan)",
     operationalZone: {
       region: ["jammu", "kashmir", "both"],
       routeType: ["intercity", "intracity", "both"],
       districts: ["all"]
     }
   },
-  "suv-taxi": {
-    id: "suv-taxi",
-    name: "SUV Taxi",
+  "taxi-suv": {
+    id: "taxi-suv",
+    name: "Premium Tourist Taxi (SUV)",
     operationalZone: {
       region: ["jammu", "kashmir", "both"],
       routeType: ["intercity", "intracity", "both"],

@@ -1,9 +1,10 @@
 /**
- * SAFAR — Tariff Schedule Validator
- * Validates incoming tariff payloads against strict statutory schema and discriminated rate contracts.
+ * SAFAR — Tariff Schedule Validator & Runtime Verification Guard
+ * Validates incoming tariff payloads against strict statutory schema, provenance fields,
+ * and fail-closed verification rules.
  */
 
-const CANONICAL_VEHICLES = [
+export const CANONICAL_VEHICLES = [
   'e-rickshaw',
   'e-auto',
   'auto',
@@ -24,15 +25,219 @@ const REQUIRED_TERRAIN_REGIONS = [
   'jammu-hill'
 ];
 
+export const VERIFICATION_STATUSES = [
+  'draft',
+  'verified',
+  'superseded',
+  'rejected',
+  'needs_review'
+];
+
+export const SERVICE_MODELS = [
+  'stage_carriage',
+  'contract_carriage',
+  'feeder_carriage',
+  'other'
+];
+
+export const CHARGE_BASES = [
+  'per_passenger',
+  'whole_vehicle',
+  'first_km_plus_subsequent',
+  'stage_slab'
+];
+
 /**
  * Validates ISO 8601 date string.
- * @param {string} dateStr
+ * @param {unknown} dateStr
  * @returns {boolean}
  */
 function isValidDate(dateStr) {
-  if (typeof dateStr !== 'string') return false;
+  if (typeof dateStr !== 'string' || dateStr.trim().length === 0) return false;
   const d = new Date(dateStr);
   return !isNaN(d.getTime());
+}
+
+/**
+ * Validates an HTTPS URL string.
+ * @param {unknown} urlStr
+ * @returns {boolean}
+ */
+function isValidOfficialUrl(urlStr) {
+  if (typeof urlStr !== 'string' || urlStr.trim().length === 0) return false;
+  try {
+    const parsed = new URL(urlStr);
+    return parsed.protocol === 'https:';
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Runtime fail-closed verification check for a single tariff entry.
+ * Only records with verificationStatus === 'verified', complete provenance citations,
+ * valid effective dates, and matching scope may feed a public fare result.
+ *
+ * @param {import('../types/transit').TariffEntry | null | undefined} tariff
+ * @param {object} [context]
+ * @param {Date} [context.asOfDate]
+ * @param {string} [context.geography] - e.g. 'Kashmir' | 'Jammu' | 'both'
+ * @param {string} [context.serviceModel]
+ * @returns {{ isVerified: boolean, reasonCode: string, reason: string }}
+ */
+export function verifyTariffEntry(tariff, context = {}) {
+  if (!tariff || typeof tariff !== 'object') {
+    return {
+      isVerified: false,
+      reasonCode: 'MISSING_TARIFF',
+      reason: 'No tariff record is available for this vehicle category.'
+    };
+  }
+
+  if (tariff.verificationStatus !== 'verified') {
+    const statusLabel = tariff.verificationStatus || 'unverified';
+    return {
+      isVerified: false,
+      reasonCode: statusLabel === 'needs_review' ? 'NEEDS_REVIEW' : 'UNVERIFIED_STATUS',
+      reason:
+        statusLabel === 'needs_review'
+          ? 'Tariff is awaiting official Gazette PDF verification (needs_review).'
+          : `Tariff status is '${statusLabel}' and cannot be used for public fare results.`
+    };
+  }
+
+  if (typeof tariff.notificationNumber !== 'string' || !tariff.notificationNumber.trim()) {
+    return {
+      isVerified: false,
+      reasonCode: 'MISSING_NOTIFICATION_NUMBER',
+      reason: 'Verified tariff is missing an official notification number.'
+    };
+  }
+
+  if (!isValidDate(tariff.notificationDate)) {
+    return {
+      isVerified: false,
+      reasonCode: 'MISSING_NOTIFICATION_DATE',
+      reason: 'Verified tariff is missing a valid notification date.'
+    };
+  }
+
+  if (!isValidOfficialUrl(tariff.officialSourceUrl)) {
+    return {
+      isVerified: false,
+      reasonCode: 'MISSING_OFFICIAL_SOURCE_URL',
+      reason: 'Verified tariff is missing a valid HTTPS official source URL.'
+    };
+  }
+
+  if (typeof tariff.scheduleReference !== 'string' || !tariff.scheduleReference.trim()) {
+    return {
+      isVerified: false,
+      reasonCode: 'MISSING_SCHEDULE_REFERENCE',
+      reason: 'Verified tariff is missing a Gazette page or schedule reference.'
+    };
+  }
+
+  if (!isValidDate(tariff.verifiedAt)) {
+    return {
+      isVerified: false,
+      reasonCode: 'MISSING_VERIFIED_AT',
+      reason: 'Verified tariff is missing a verification timestamp.'
+    };
+  }
+
+  if (!isValidDate(tariff.effectiveFrom)) {
+    return {
+      isVerified: false,
+      reasonCode: 'INVALID_EFFECTIVE_FROM',
+      reason: 'Verified tariff is missing a valid effectiveFrom date.'
+    };
+  }
+
+  const now = context.asOfDate instanceof Date ? context.asOfDate : new Date();
+  const effectiveFromMs = new Date(/** @type {string} */ (tariff.effectiveFrom)).getTime();
+  if (now.getTime() < effectiveFromMs) {
+    return {
+      isVerified: false,
+      reasonCode: 'NOT_YET_EFFECTIVE',
+      reason: `Tariff is not effective until ${tariff.effectiveFrom}.`
+    };
+  }
+
+  if (tariff.effectiveTo != null) {
+    if (!isValidDate(tariff.effectiveTo)) {
+      return {
+        isVerified: false,
+        reasonCode: 'INVALID_EFFECTIVE_TO',
+        reason: 'Verified tariff has an invalid effectiveTo date.'
+      };
+    }
+    const effectiveToMs = new Date(tariff.effectiveTo).getTime();
+    if (now.getTime() > effectiveToMs) {
+      return {
+        isVerified: false,
+        reasonCode: 'TARIFF_EXPIRED',
+        reason: `Tariff expired on ${tariff.effectiveTo}.`
+      };
+    }
+  }
+
+  if (!Array.isArray(tariff.applicableGeography) || tariff.applicableGeography.length === 0) {
+    return {
+      isVerified: false,
+      reasonCode: 'MISSING_GEOGRAPHY',
+      reason: 'Verified tariff is missing applicable geography scope.'
+    };
+  }
+
+  if (context.geography) {
+    const reqGeo = context.geography.toLowerCase();
+    const normalizedGeos = tariff.applicableGeography.map((g) => String(g).toLowerCase());
+    const supportsAll = normalizedGeos.includes('both') || normalizedGeos.includes('all');
+    if (!supportsAll) {
+      if (reqGeo === 'both') {
+        const hasKashmir = normalizedGeos.includes('kashmir');
+        const hasJammu = normalizedGeos.includes('jammu');
+        if (!hasKashmir || !hasJammu) {
+          return {
+            isVerified: false,
+            reasonCode: 'OUT_OF_GEOGRAPHY_SCOPE',
+            reason: 'Tariff does not cover cross-division Jammu & Kashmir routes.'
+          };
+        }
+      } else if (!normalizedGeos.includes(reqGeo)) {
+        return {
+          isVerified: false,
+          reasonCode: 'OUT_OF_GEOGRAPHY_SCOPE',
+          reason: `Tariff scope (${tariff.applicableGeography.join(', ')}) does not cover ${context.geography}.`
+        };
+      }
+    }
+  }
+
+  if (context.serviceModel && tariff.serviceModel !== context.serviceModel) {
+    return {
+      isVerified: false,
+      reasonCode: 'SERVICE_MODEL_MISMATCH',
+      reason: `Tariff service model (${tariff.serviceModel}) does not match ${context.serviceModel}.`
+    };
+  }
+
+  return {
+    isVerified: true,
+    reasonCode: 'VERIFIED',
+    reason: 'Tariff record is source-verified and currently effective.'
+  };
+}
+
+/**
+ * Counts how many canonical vehicles have verified tariff entries in a schedule.
+ * @param {Record<string, any> | null | undefined} tariffs
+ * @returns {number}
+ */
+export function countVerifiedTariffs(tariffs) {
+  if (!tariffs || typeof tariffs !== 'object') return 0;
+  return CANONICAL_VEHICLES.filter((id) => verifyTariffEntry(tariffs[id]).isVerified).length;
 }
 
 /**
@@ -115,6 +320,34 @@ export function validateTariffSchedule(payload) {
 
     if (tariff.currency !== 'INR') {
       errors.push(`tariffs.${vId}.currency must be "INR"`);
+    }
+
+    if (!VERIFICATION_STATUSES.includes(tariff.verificationStatus)) {
+      errors.push(`tariffs.${vId}.verificationStatus must be one of ${VERIFICATION_STATUSES.join(', ')}`);
+    }
+
+    if (!SERVICE_MODELS.includes(tariff.serviceModel)) {
+      errors.push(`tariffs.${vId}.serviceModel must be one of ${SERVICE_MODELS.join(', ')}`);
+    }
+
+    if (!CHARGE_BASES.includes(tariff.chargeBasis)) {
+      errors.push(`tariffs.${vId}.chargeBasis must be one of ${CHARGE_BASES.join(', ')}`);
+    }
+
+    if (typeof tariff.applicableCategoryLabel !== 'string' || tariff.applicableCategoryLabel.trim().length === 0) {
+      errors.push(`tariffs.${vId}.applicableCategoryLabel must be a non-empty string`);
+    }
+
+    if (!Array.isArray(tariff.applicableGeography) || tariff.applicableGeography.length === 0) {
+      errors.push(`tariffs.${vId}.applicableGeography must be a non-empty array`);
+    }
+
+    // If marked verified, enforce full statutory source chain and timestamps
+    if (tariff.verificationStatus === 'verified') {
+      const vCheck = verifyTariffEntry(tariff, { asOfDate: new Date(tariff.effectiveFrom || Date.now()) });
+      if (!vCheck.isVerified) {
+        errors.push(`tariffs.${vId} marked verified but failed verification check: ${vCheck.reason}`);
+      }
     }
 
     // Derivation validation

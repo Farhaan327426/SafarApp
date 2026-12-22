@@ -1,14 +1,25 @@
 /**
  * SAFAR — Tariff Synchronization Service
  * External Store with synchronous Promise deduplication, offline cache fallback,
- * injectable unref timers, and lifecycle disposal.
+ * precedence/verification protection, ETag checks, and lifecycle disposal.
  */
 
-import { validateTariffSchedule } from './tariffValidator.js';
+import { validateTariffSchedule, countVerifiedTariffs } from './tariffValidator.js';
+import { resolvePrecedence } from './tariffComparator.js';
 
 const STORAGE_KEY = 'safar_tariff_schedule_v1';
-const SYNC_INTERVAL_MS = 60 * 60 * 1000; // 1 hour
 const RETRY_DELAY_MS = 5 * 1000; // 5 seconds
+
+/**
+ * Checks whether a schedule has passed its validUntil timestamp.
+ * @param {any} schedule
+ * @returns {boolean}
+ */
+function isScheduleExpired(schedule) {
+  if (!schedule || !schedule.validUntil) return false;
+  const expiryMs = new Date(schedule.validUntil).getTime();
+  return !isNaN(expiryMs) && Date.now() > expiryMs;
+}
 
 /**
  * Creates an isolated TariffSyncService instance.
@@ -32,12 +43,17 @@ export function createTariffSyncService(options = {}) {
   /** @type {any} */
   let retryTimer = null;
 
+  /** @type {import('../types/transit').TariffSchedule | null} */
+  let activeSchedule = null;
+
   /** @type {import('../types/transit').SyncState} */
   let state = {
-    networkCondition: typeof navigator !== 'undefined' && !navigator.onLine ? 'OFFLINE' : 'ONLINE',
+    networkCondition:
+      typeof navigator !== 'undefined' && navigator.onLine === false ? 'OFFLINE' : 'ONLINE',
     dataFreshness: 'NO_DATA',
     lastSyncedAt: null,
     activeScheduleId: null,
+    etag: null,
     tariffs: null,
     error: null
   };
@@ -50,17 +66,20 @@ export function createTariffSyncService(options = {}) {
         const parsed = JSON.parse(cached);
         const validation = validateTariffSchedule(parsed);
         if (validation.isValid) {
+          activeSchedule = parsed;
+          const expired = isScheduleExpired(parsed);
           state = {
             ...state,
-            dataFreshness: 'CACHE_FRESH',
+            dataFreshness: expired ? 'CACHE_STALE' : 'CACHE_FRESH',
             activeScheduleId: parsed.activeScheduleId,
+            etag: parsed.etag ?? null,
             tariffs: parsed.tariffs,
             lastSyncedAt: parsed.storedAt ?? null
           };
         }
       }
     } catch {
-      // Ignore initial cache read error
+      // Ignore corrupt initial cache read
     }
   }
 
@@ -88,13 +107,17 @@ export function createTariffSyncService(options = {}) {
    * @returns {Promise<import('../types/transit').SyncState>}
    */
   async function executeSync(force) {
-    const isOnline = typeof navigator === 'undefined' || navigator.onLine;
+    const isOnline = typeof navigator === 'undefined' || navigator.onLine !== false;
 
     if (!isOnline) {
       state = {
         ...state,
         networkCondition: 'OFFLINE',
-        dataFreshness: state.tariffs ? 'CACHE_FRESH' : 'NO_DATA',
+        dataFreshness: state.tariffs
+          ? isScheduleExpired(activeSchedule)
+            ? 'CACHE_STALE'
+            : 'CACHE_FRESH'
+          : 'NO_DATA',
         error: 'Network offline'
       };
       emitChange();
@@ -102,10 +125,29 @@ export function createTariffSyncService(options = {}) {
     }
 
     try {
+      /** @type {Record<string, string>} */
+      const headers = { Accept: 'application/json' };
+      if (!force && state.etag) {
+        headers['If-None-Match'] = state.etag;
+      }
+
       const res = await fetch(endpoint, {
         cache: force ? 'reload' : 'default',
-        headers: { Accept: 'application/json' }
+        headers
       });
+
+      if (res.status === 304 && state.tariffs) {
+        const now = Date.now();
+        state = {
+          ...state,
+          networkCondition: 'ONLINE',
+          dataFreshness: isScheduleExpired(activeSchedule) ? 'CACHE_STALE' : 'CACHE_FRESH',
+          lastSyncedAt: now,
+          error: null
+        };
+        emitChange();
+        return state;
+      }
 
       if (!res.ok) {
         throw new Error(`HTTP ${res.status}: ${res.statusText}`);
@@ -118,12 +160,31 @@ export function createTariffSyncService(options = {}) {
         throw new Error(`Invalid tariff schema: ${validation.errors.join('; ')}`);
       }
 
+      // Guard against overwriting an existing verified schedule with an older or less-verified dataset
+      if (activeSchedule) {
+        const currentVerifiedCount = countVerifiedTariffs(activeSchedule.tariffs);
+        const incomingVerifiedCount = countVerifiedTariffs(payload.tariffs);
+
+        if (currentVerifiedCount > 0 && incomingVerifiedCount === 0) {
+          throw new Error('Rejected unverified tariff schedule: cannot replace verified schedule.');
+        }
+
+        const precedence = resolvePrecedence(activeSchedule, payload);
+        if (precedence === 'CURRENT_SUPERSEDES') {
+          throw new Error('Rejected stale tariff schedule: current schedule has later effective precedence.');
+        }
+      }
+
+      const responseEtag = typeof res.headers?.get === 'function' ? res.headers.get('etag') : null;
       const now = Date.now();
+
+      activeSchedule = payload;
+
       if (storage) {
         try {
           storage.setItem(
             STORAGE_KEY,
-            JSON.stringify({ ...payload, storedAt: now })
+            JSON.stringify({ ...payload, storedAt: now, etag: responseEtag })
           );
         } catch {
           // Storage quota full or disabled
@@ -132,9 +193,10 @@ export function createTariffSyncService(options = {}) {
 
       state = {
         networkCondition: 'ONLINE',
-        dataFreshness: 'CACHE_FRESH',
+        dataFreshness: isScheduleExpired(payload) ? 'CACHE_STALE' : 'CACHE_FRESH',
         lastSyncedAt: now,
         activeScheduleId: payload.activeScheduleId,
+        etag: responseEtag,
         tariffs: payload.tariffs,
         error: null
       };
@@ -143,12 +205,16 @@ export function createTariffSyncService(options = {}) {
       return state;
     } catch (err) {
       const errorMessage = err instanceof Error ? err.message : String(err);
-      const isOffline = typeof navigator !== 'undefined' && !navigator.onLine;
+      const isOffline = typeof navigator !== 'undefined' && navigator.onLine === false;
 
       state = {
         ...state,
         networkCondition: isOffline ? 'OFFLINE' : 'UNREACHABLE',
-        dataFreshness: state.tariffs ? 'CACHE_FRESH' : 'NO_DATA',
+        dataFreshness: state.tariffs
+          ? isScheduleExpired(activeSchedule)
+            ? 'CACHE_STALE'
+            : 'CACHE_FRESH'
+          : 'NO_DATA',
         error: errorMessage
       };
 

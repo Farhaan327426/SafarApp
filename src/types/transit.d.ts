@@ -1,7 +1,6 @@
 /**
- * SAFAR — J&K Smart Transit & Legal Fare Guide
- * Canonical TypeScript Definitions for Transit, Tariffs, and State Machines
- * Grounded in S.O. 126 dated 29 April 2026 modifying SRO-97 dated 19 March 2021.
+ * SAFAR — J&K Passenger Fare-Information & Route-Reference Guide
+ * Canonical TypeScript Definitions for Transit, Tariff Provenance, and State Machines.
  */
 
 export type VehicleId =
@@ -28,6 +27,25 @@ export type RegulatoryTariffClassId =
   | 'MOTOR_CAB_BASE'
   | 'MAXI_CAB_MEDIUM_TOURIST'
   | 'MAXI_CAB_PREMIUM_TOURIST';
+
+export type VerificationStatus =
+  | 'draft'
+  | 'verified'
+  | 'superseded'
+  | 'rejected'
+  | 'needs_review';
+
+export type ServiceModel =
+  | 'stage_carriage'
+  | 'contract_carriage'
+  | 'feeder_carriage'
+  | 'other';
+
+export type ChargeBasis =
+  | 'per_passenger'
+  | 'whole_vehicle'
+  | 'first_km_plus_subsequent'
+  | 'stage_slab';
 
 export type StatutoryTerrainRegion =
   | 'kashmir-plain'
@@ -60,6 +78,20 @@ export interface TariffEntryProvenance {
 
 export type TariffEntry = FareCalculation & {
   currency: 'INR';
+  verificationStatus: VerificationStatus;
+  serviceModel: ServiceModel;
+  chargeBasis: ChargeBasis;
+  applicableCategoryLabel: string;
+  applicableGeography: ('Kashmir' | 'Jammu' | 'both' | string)[];
+  notificationNumber: string | null;
+  notificationDate: string | null;
+  officialSourceUrl: string | null;
+  scheduleReference: string | null;
+  effectiveFrom: string | null;
+  effectiveTo: string | null;
+  verifiedBy: string | null;
+  verifiedAt: string | null;
+  sourceFileHash: string | null;
   notes?: string;
   derivation: TariffDerivation;
   provenance?: TariffEntryProvenance;
@@ -94,9 +126,16 @@ export type FareState =
   | 'SELECT_ROUTE'
   | 'CALCULATING'
   | 'FARE_AVAILABLE'
+  | 'NEEDS_REVIEW'
   | 'TARIFF_UNAVAILABLE'
   | 'ROUTE_UNRESOLVED'
   | 'RESTRICTED';
+
+export type DisputeResultState =
+  | 'benchmark_available'
+  | 'possible_difference'
+  | 'insufficient_information'
+  | 'no_verified_tariff';
 
 export type EligibilityReasonCode =
   | 'OK'
@@ -112,7 +151,7 @@ export interface VehicleProvenance {
   permitSource: string;
   operatingZoneSource: string;
   portalRestrictionSource: string;
-  verifiedAt: string;
+  verifiedAt: string | null;
   notes?: string;
 }
 
@@ -128,6 +167,9 @@ export interface OperationalZone {
 export interface VehicleOption {
   id: VehicleId;
   name: string;
+  legalCategory: string;
+  serviceModel: ServiceModel;
+  chargeBasis: ChargeBasis;
   category: 'urban' | 'rural' | 'suburban' | 'regional' | 'intercity';
   capacity: number;
   regulatoryTariffClassId: RegulatoryTariffClassId;
@@ -158,6 +200,25 @@ export interface SyncState {
   dataFreshness: DataFreshness;
   lastSyncedAt: number | null;
   activeScheduleId: string | null;
+  etag: string | null;
   tariffs: Record<VehicleId, TariffEntry> | null;
   error: string | null;
+}
+
+export interface ContactDirectoryEntry {
+  id: string;
+  category:
+    | 'emergency_response'
+    | 'national_highways'
+    | 'jkrtc'
+    | 'traffic_police'
+    | 'rto_transport_department'
+    | 'operator_support';
+  organisation: string;
+  label: string;
+  phone: string | null;
+  purpose: string;
+  scopeLimitation: string;
+  sourceUrl: string;
+  lastVerifiedAt: string;
 }

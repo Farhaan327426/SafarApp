@@ -1,6 +1,13 @@
 import React, { useState, useEffect, useRef } from 'react';
 import QRCode from 'qrcode';
-import { X } from 'lucide-react';
+import { X, AlertCircle } from 'lucide-react';
+import {
+  SLIP_TITLE,
+  SLIP_DISCLAIMER,
+  buildReferenceSlipPayload
+} from '../services/referenceSlip.js';
+
+export { SLIP_TITLE, SLIP_DISCLAIMER, buildReferenceSlipPayload };
 
 export default function ConductorSlipModal({
   isOpen,
@@ -13,14 +20,15 @@ export default function ConductorSlipModal({
   farePerSeat: propFarePerSeat,
   passengers: propPassengers,
   totalFare: propTotalFare,
-  timestamp: propTimestamp
+  timestamp: propTimestamp,
+  tariffSource: propTariffSource,
+  isVerifiedTariff = false
 }) {
   const visible = isOpen ?? open;
   const [passengers, setPassengers] = useState(propPassengers || 1);
   const [openTimestamp, setOpenTimestamp] = useState(propTimestamp || Date.now());
   const canvasRef = useRef(null);
 
-  // Lock timestamp when modal becomes visible; invariant across pax changes
   useEffect(() => {
     if (visible) {
       setOpenTimestamp(propTimestamp || Date.now());
@@ -28,26 +36,33 @@ export default function ConductorSlipModal({
     }
   }, [visible, propTimestamp, propPassengers]);
 
-  const origin = passData?.origin ?? propOrigin ?? 'Lal Chowk';
-  const destination = passData?.destination ?? propDestination ?? 'Hazratbal';
-  const vehicle = passData?.vehicle ?? propVehicle ?? 'Matador';
-  const baseFare = passData?.baseFare ?? propFarePerSeat ?? 20;
-  const totalFare = propTotalFare ?? (baseFare * passengers);
+  const origin = passData?.origin ?? propOrigin ?? '';
+  const destination = passData?.destination ?? propDestination ?? '';
+  const vehicle = passData?.vehicle ?? propVehicle ?? '';
+  const baseFare =
+    isVerifiedTariff && typeof (passData?.baseFare ?? propFarePerSeat) === 'number' && (passData?.baseFare ?? propFarePerSeat) > 0
+      ? (passData?.baseFare ?? propFarePerSeat)
+      : null;
+  const totalFare =
+    baseFare !== null
+      ? propTotalFare && propTotalFare > 0 && passengers === (propPassengers || 1)
+        ? propTotalFare
+        : baseFare * passengers
+      : null;
 
-  // Generate locked byte-identical base64 JSON payload
+  const tariffSource = isVerifiedTariff && propTariffSource ? propTariffSource : 'UNVERIFIED';
+
   const qrPayloadBase64 = (() => {
-    const payload = {
-      v: 1,
-      o: origin,
-      d: destination,
-      veh: vehicle,
-      pax: passengers,
-      fare: totalFare,
-      seat: baseFare,
-      ts: openTimestamp,
-      sro: 'SRO-97'
-    };
-    const jsonString = JSON.stringify(payload, ['v', 'o', 'd', 'veh', 'pax', 'fare', 'seat', 'ts', 'sro']);
+    const jsonString = buildReferenceSlipPayload({
+      origin,
+      destination,
+      vehicle,
+      passengers,
+      baseFare,
+      totalFare,
+      timestamp: openTimestamp,
+      tariffSource
+    });
     return btoa(unescape(encodeURIComponent(jsonString)));
   })();
 
@@ -72,7 +87,7 @@ export default function ConductorSlipModal({
           color: { dark: '#234b4c', light: '#ffffff' }
         },
         (err) => {
-          if (err) console.error('Conductor pass QR error:', err);
+          if (err) console.error('Reference slip QR error:', err);
         }
       );
     }
@@ -82,72 +97,91 @@ export default function ConductorSlipModal({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
-      <div className="w-full max-w-sm rounded-2xl bg-white dark:bg-slate-900 p-6 shadow-2xl border border-slate-200 dark:border-slate-800 space-y-4 conductor-pass-card">
-        <div className="flex justify-between items-center border-b pb-3 dark:border-slate-800">
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="fare-slip-title"
+        className="w-full max-w-sm rounded-2xl bg-white p-6 shadow-2xl border border-slate-200 space-y-4 conductor-pass-card"
+      >
+        <div className="flex justify-between items-start border-b pb-3 border-slate-200 gap-2">
           <div>
-            <h3 className="font-bold text-slate-900 dark:text-white text-base">Digital Transit Pass</h3>
-            <span className="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">Offline Verified Slip</span>
+            <h3 id="fare-slip-title" className="font-bold text-slate-900 text-sm leading-snug">
+              SAFAR Fare Reference Slip
+            </h3>
+            <span className="text-[10px] uppercase tracking-wider text-amber-700 font-bold block mt-0.5">
+              Not a Government-Issued Ticket
+            </span>
           </div>
           <button
             onClick={onClose}
-            className="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 p-1"
-            aria-label="Close"
+            className="text-slate-500 hover:text-slate-800 p-1 rounded-lg"
+            aria-label="Close fare reference slip"
           >
             <X size={18} />
           </button>
         </div>
 
-        <div className="flex flex-col items-center justify-center p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-dashed border-slate-300 dark:border-slate-700">
+        <div className="p-2.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-[11px] flex items-start gap-2">
+          <AlertCircle size={15} className="shrink-0 mt-0.5 text-amber-700" />
+          <div>
+            <p className="font-bold">{SLIP_TITLE}</p>
+            <p className="text-[10px] mt-0.5 leading-snug">{SLIP_DISCLAIMER}</p>
+          </div>
+        </div>
+
+        <div className="flex flex-col items-center justify-center p-3.5 rounded-xl bg-slate-50 border border-dashed border-slate-300">
           <canvas ref={canvasRef} />
-          <span className="mt-2 text-[10px] font-mono text-slate-500 dark:text-slate-400 uppercase tracking-widest font-bold">
-            Verified under J&amp;K SRO-97
+          <span className="mt-2 text-[10px] font-mono text-slate-600 uppercase tracking-wider font-bold text-center">
+            {isVerifiedTariff ? `Reference source: ${tariffSource}` : 'Unverified tariff — journey note only'}
           </span>
         </div>
 
-        <div className="relative my-2">
-          <div className="border-t-2 border-dashed border-slate-200 dark:border-slate-800" />
-        </div>
-
         <div className="space-y-2.5 text-xs">
-          <div className="flex justify-between">
-            <span className="text-slate-500 dark:text-slate-400">Route:</span>
-            <span className="font-semibold text-slate-900 dark:text-white">{origin} → {destination}</span>
+          <div className="flex justify-between gap-2">
+            <span className="text-slate-500">Route:</span>
+            <span className="font-semibold text-slate-900 text-right">
+              {origin && destination ? `${origin} → ${destination}` : 'Not specified'}
+            </span>
           </div>
-          <div className="flex justify-between">
-            <span className="text-slate-500 dark:text-slate-400">Vehicle:</span>
-            <span className="font-semibold text-slate-900 dark:text-white">{vehicle}</span>
+          <div className="flex justify-between gap-2">
+            <span className="text-slate-500">Vehicle Category:</span>
+            <span className="font-semibold text-slate-900 text-right">{vehicle || 'Not specified'}</span>
           </div>
           <div className="flex justify-between items-center">
-            <span className="text-slate-500 dark:text-slate-400">Passengers:</span>
+            <span className="text-slate-500">Passengers:</span>
             <div className="flex items-center gap-2">
               <button
                 type="button"
-                onClick={() => setPassengers(p => Math.max(1, p - 1))}
-                className="w-6 h-6 rounded-md bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-bold flex items-center justify-center"
+                onClick={() => setPassengers((p) => Math.max(1, p - 1))}
+                aria-label="Decrease passengers"
+                className="w-7 h-7 rounded-md bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold flex items-center justify-center"
               >
                 -
               </button>
-              <span className="font-bold w-4 text-center text-slate-900 dark:text-white">{passengers}</span>
+              <span className="font-bold w-4 text-center text-slate-900">{passengers}</span>
               <button
                 type="button"
-                onClick={() => setPassengers(p => Math.min(10, p + 1))}
-                className="w-6 h-6 rounded-md bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-bold flex items-center justify-center"
+                onClick={() => setPassengers((p) => Math.min(10, p + 1))}
+                aria-label="Increase passengers"
+                className="w-7 h-7 rounded-md bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold flex items-center justify-center"
               >
                 +
               </button>
             </div>
           </div>
-          <div className="flex justify-between border-t pt-2.5 dark:border-slate-800 text-sm font-bold">
-            <span className="text-slate-900 dark:text-white">Total Fare:</span>
-            <span className="text-emerald-600 dark:text-emerald-400">₹{totalFare}</span>
+          <div className="flex justify-between border-t pt-2.5 border-slate-200 text-sm font-bold">
+            <span className="text-slate-900">Reference Benchmark:</span>
+            <span className={totalFare !== null ? 'text-emerald-700' : 'text-amber-700 text-xs'}>
+              {totalFare !== null ? `₹${totalFare}` : 'Tariff not verified'}
+            </span>
           </div>
         </div>
 
         <button
           onClick={onClose}
-          className="w-full py-2.5 rounded-xl bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-900 font-semibold text-xs hover:opacity-90 transition-opacity"
+          className="w-full py-2.5 rounded-xl bg-slate-900 text-white font-semibold text-xs hover:opacity-90 transition-opacity"
         >
-          Done
+          Close Reference Slip
         </button>
       </div>
     </div>
