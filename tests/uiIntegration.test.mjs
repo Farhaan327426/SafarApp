@@ -285,4 +285,15 @@ test('P0 Compliance — Contacts, Dispute Comparison, and Reference Slip', async
     assert.ok(!source.includes('.jpg'), 'VehicleIllustration must not reference deleted .jpg assets');
     assert.ok(source.includes('.svg'), 'VehicleIllustration should load .svg assets');
   });
+
+  await t.test('App and DesktopView remove pseudo-hash distances, legacy slab strings, and live alert claim', () => {
+    const appSource = readFileSync(new URL('../src/App.jsx', import.meta.url), 'utf-8');
+    const desktopSource = readFileSync(new URL('../src/components/DesktopView.jsx', import.meta.url), 'utf-8');
+    assert.ok(!appSource.includes('Stage slabs: ₹9'), 'Legacy Tata Magic slab string must be removed');
+    assert.ok(!appSource.includes('Urban stage slabs: ₹8'), 'Legacy Vikram Tempo slab string must be removed');
+    assert.ok(!appSource.includes('₹35 base + ₹5.20/km'), 'Legacy Shared Cab formula string must be removed');
+    assert.ok(!appSource.includes('pseudoDist'), 'Pseudo-hash fallback distance must be removed');
+    assert.ok(!appSource.includes('c.name.toLowerCase().includes(f)'), 'Substring corridor matching must be removed');
+    assert.ok(!desktopSource.includes('Real-time Alpine Alerts'), 'Misleading live alerts label must be removed');
+  });
 });

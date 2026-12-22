@@ -375,7 +375,7 @@ export default function DesktopView({
           {/* Mountain Pass Advisory & Hazard Center */}
           <div className="bg-[#fbfcf8] border border-[#dce5dc] rounded-3xl p-5 shadow-sm space-y-3">
             <h3 className="font-bold text-xs uppercase tracking-wider text-[#78908a] flex items-center gap-1.5">
-              <ShieldCheck size={14} className="text-[#557b72]" /> Real-time Alpine Alerts
+              <ShieldCheck size={14} className="text-[#557b72]" /> Seasonal &amp; Corridor Advisories (Reference)
             </h3>
 
             {contextAlerts.isWinterClosure && (
@@ -763,7 +763,7 @@ export default function DesktopView({
             from={from}
             to={to}
             hasRoute={hasRoute}
-            routeStageVerified={Boolean(matchedCorridor)}
+            routeStageVerified={Boolean(matchedCorridor?.verified)}
             fareParts={fareParts}
             displayFare={displayFare}
             showToast={showToast}
@@ -792,7 +792,11 @@ export default function DesktopView({
             <div className="flex justify-between text-[#78908a] gap-2">
               <span>Route Applicability:</span>
               <span className="font-semibold text-[#234b4c] text-right">
-                {matchedCorridor ? `Verified corridor (${matchedCorridor.id})` : "Estimated distance — stage schedule not verified"}
+                {matchedCorridor?.verified
+                  ? `Verified corridor (${matchedCorridor.id})`
+                  : matchedCorridor
+                  ? `Reference corridor (${matchedCorridor.id}) — distance not yet source-verified`
+                  : "Estimated distance — stage schedule not verified"}
               </span>
             </div>
             <div className="flex justify-between text-[#78908a] gap-2">

@@ -114,7 +114,7 @@ const vehicleOptions = [
     permitType: "stage-carriage",
     label: "Tata Magic",
     sublabel: "Feeder Van / Eeco",
-    detail: "Stage slabs: ₹9 (3km), ₹14 (5km), ₹17 (10km), ₹20 (15km), ₹26 (20km)",
+    detail: "Feeder van category — tariff verification pending S.O. 126 PDF",
     icon: CarFront,
     calcType: "stage-slab",
     base: 9,
@@ -135,7 +135,7 @@ const vehicleOptions = [
     permitType: "stage-carriage",
     label: "Vikram Tempo",
     sublabel: "Shared Tempo (Jammu City)",
-    detail: "Urban stage slabs: ₹8 (0-3km), ₹12 (3-6km), ₹15 (6-10km), ₹18 (10-15km)",
+    detail: "Jammu urban stage category — tariff verification pending S.O. 126 PDF",
     icon: CarFront,
     calcType: "urban-stage",
     base: 8,
@@ -198,7 +198,7 @@ const vehicleOptions = [
     permitType: "shared-maxi-cab",
     label: "Sumo (Shared Cab)",
     sublabel: "Tata Sumo / Bolero",
-    detail: "Inter-district standard corridor: ₹35 base + ₹5.20/km per seat",
+    detail: "Inter-district shared cab — tariff verification pending S.O. 126 PDF",
     icon: CarFront,
     calcType: "standard",
     base: 35,
@@ -821,7 +821,7 @@ function resolveRouteInfo(loc1, loc2, userRegionOverride = null) {
       highway: corridorMatch.name,
       stops: corridorMatch.stages.map((s) => s.stopName),
       isPreset: true,
-      routeVerified: true,
+      routeVerified: Boolean(corridorMatch.verified),
       routeProfile: profile,
     };
   }
@@ -901,20 +901,15 @@ function resolveRouteInfo(loc1, loc2, userRegionOverride = null) {
     };
   }
 
-  // Fallback for custom or unlisted stops with dynamic variation
-  let hash = 0;
-  for (let i = 0; i < s1.length; i++) hash = (hash << 5) - hash + s1.charCodeAt(i);
-  for (let i = 0; i < s2.length; i++) hash = (hash << 5) - hash + s2.charCodeAt(i);
-  const pseudoDist = Math.max(6, (Math.abs(hash) % 45) + 12);
-  const approxMins = Math.round((pseudoDist / 38) * 60);
-
+  // Unknown location pair: do not invent a pseudo-hash distance
   return {
-    distance: pseudoDist,
-    duration: approxMins >= 60 ? `${Math.floor(approxMins / 60)}h ${approxMins % 60}m` : `${approxMins}m`,
-    terrain: "Standard District Corridor",
+    distance: null,
+    duration: "Not available",
+    terrain: "Unresolved corridor",
     region: profile?.region === "jammu" ? "jammu-plain" : "kashmir-plain",
-    highway: "J&K State Highway",
+    highway: "Enter road distance manually",
     isPreset: false,
+    routeVerified: false,
     routeProfile: profile,
   };
 }
@@ -1076,7 +1071,7 @@ export default function App() {
     }
     setUserRegionOverride(null);
     const info = resolveRouteInfo(nextFrom, nextTo, null);
-    setDistance(String(info.distance));
+    setDistance(info.distance !== null ? String(info.distance) : "");
     setTerrainRegion(info.tariffTerrain || info.region);
     return info;
   };
@@ -1097,8 +1092,7 @@ export default function App() {
       corridorsData.find(
         (c) =>
           (c.origin.toLowerCase() === f && c.destination.toLowerCase() === t) ||
-          (c.origin.toLowerCase() === t && c.destination.toLowerCase() === f) ||
-          (c.name.toLowerCase().includes(f) && c.name.toLowerCase().includes(t))
+          (c.origin.toLowerCase() === t && c.destination.toLowerCase() === f)
       ) || null
     );
   }, [from, to]);
@@ -1112,7 +1106,7 @@ export default function App() {
     to,
     eligibleVehicles,
     tariffEntry,
-    routeVerified: Boolean(matchedCorridor),
+    routeVerified: Boolean(matchedCorridor?.verified),
     enabled: Boolean(hasRoute && chosenVehicle && syncState.dataFreshness !== 'NO_DATA')
   });
 
@@ -1127,7 +1121,7 @@ export default function App() {
       to,
       eligibleVehicles,
       tariffEntry: targetEntry,
-      routeVerified: Boolean(matchedCorridor),
+      routeVerified: Boolean(matchedCorridor?.verified),
       enabled: Boolean(hasRoute && syncState.dataFreshness !== 'NO_DATA'),
       priceMode
     });
@@ -1247,6 +1241,7 @@ export default function App() {
   };
 
   const handleSelectPreset = (preset) => {
+    setUserRegionOverride(null);
     setFrom(preset.from);
     setTo(preset.to);
     setDistance(String(preset.distance));

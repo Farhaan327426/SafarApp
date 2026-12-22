@@ -258,7 +258,11 @@ export default function MobileView({
                   {distance || 0} KM
                 </span>
                 <span className="font-semibold text-[#557b72]">
-                  {matchedCorridor ? "Curated corridor" : `Est. ${currentRouteMeta.duration}`}
+                  {matchedCorridor?.verified
+                    ? "Verified corridor"
+                    : matchedCorridor
+                    ? "Reference corridor"
+                    : `Est. ${currentRouteMeta.duration}`}
                 </span>
                 <span className="font-semibold text-[#3f6e5b] truncate max-w-[130px]" title={currentRouteMeta.terrain}>
                   {currentRouteMeta.terrain.split(" ")[0]}
@@ -398,8 +402,10 @@ export default function MobileView({
                   </p>
                   <p>
                     <strong className="text-[#234b4c]">Route stage check:</strong>{" "}
-                    {matchedCorridor
-                      ? `Curated corridor (${matchedCorridor.id})`
+                    {matchedCorridor?.verified
+                      ? `Verified corridor (${matchedCorridor.id})`
+                      : matchedCorridor
+                      ? `Reference corridor (${matchedCorridor.id}) — distance not yet source-verified`
                       : "Estimated road distance — stage schedule not verified"}
                   </p>
                   <p>
@@ -523,7 +529,7 @@ export default function MobileView({
           from={from}
           to={to}
           hasRoute={hasRoute}
-          routeStageVerified={Boolean(matchedCorridor)}
+          routeStageVerified={Boolean(matchedCorridor?.verified)}
           fareParts={fareParts}
           displayFare={displayFare}
           compact={true}
