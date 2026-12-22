@@ -6,6 +6,7 @@
 
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import React from 'react';
 import { renderToString } from 'react-dom/server';
 import { OfflineStatusBanner } from '../src/components/OfflineStatusBanner.js';
@@ -266,5 +267,22 @@ test('P0 Compliance — Contacts, Dispute Comparison, and Reference Slip', async
     assert.equal(parsed.pax, 1);
     assert.equal(parsed.fare, 1200);
     assert.equal(parsed.seat, null);
+  });
+
+  await t.test('index.html allows pinch-zoom and includes required meta tags (D1/D3)', () => {
+    const html = readFileSync(new URL('../index.html', import.meta.url), 'utf-8');
+    assert.ok(!/user-scalable\s*=\s*no/i.test(html), 'Viewport must not block user scaling');
+    assert.ok(!/maximum-scale\s*=\s*1(\.0)?/i.test(html), 'Viewport must not cap zoom at 1.0');
+    assert.ok(html.includes('name="theme-color"'), 'Missing theme-color meta tag');
+    assert.ok(html.includes('name="description"'), 'Missing description meta tag');
+  });
+
+  await t.test('VehicleIllustration loads existing .svg assets without fetching deleted .jpg files (P1-1)', () => {
+    const source = readFileSync(
+      new URL('../src/components/VehicleIllustration.jsx', import.meta.url),
+      'utf-8'
+    );
+    assert.ok(!source.includes('.jpg'), 'VehicleIllustration must not reference deleted .jpg assets');
+    assert.ok(source.includes('.svg'), 'VehicleIllustration should load .svg assets');
   });
 });
