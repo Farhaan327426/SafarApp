@@ -22,33 +22,39 @@ export default function ConductorSlipModal({
   totalFare: propTotalFare,
   timestamp: propTimestamp,
   tariffSource: propTariffSource,
-  isVerifiedTariff = false
+  isVerifiedTariff = false,
+  isWholeVehicle = false
 }) {
   const visible = isOpen ?? open;
-  const [passengers, setPassengers] = useState(propPassengers || 1);
+  const [passengers, setPassengers] = useState(isWholeVehicle ? 1 : propPassengers || 1);
   const [openTimestamp, setOpenTimestamp] = useState(propTimestamp || Date.now());
   const canvasRef = useRef(null);
 
   useEffect(() => {
     if (visible) {
       setOpenTimestamp(propTimestamp || Date.now());
-      if (propPassengers) setPassengers(propPassengers);
+      setPassengers(isWholeVehicle ? 1 : propPassengers || 1);
     }
-  }, [visible, propTimestamp, propPassengers]);
+  }, [visible, propTimestamp, propPassengers, isWholeVehicle]);
 
   const origin = passData?.origin ?? propOrigin ?? '';
   const destination = passData?.destination ?? propDestination ?? '';
   const vehicle = passData?.vehicle ?? propVehicle ?? '';
+  const rawBaseFare = passData?.baseFare ?? propFarePerSeat;
+  const rawTotalFare = propTotalFare;
   const baseFare =
-    isVerifiedTariff && typeof (passData?.baseFare ?? propFarePerSeat) === 'number' && (passData?.baseFare ?? propFarePerSeat) > 0
-      ? (passData?.baseFare ?? propFarePerSeat)
-      : null;
-  const totalFare =
-    baseFare !== null
-      ? propTotalFare && propTotalFare > 0 && passengers === (propPassengers || 1)
-        ? propTotalFare
-        : baseFare * passengers
-      : null;
+    isVerifiedTariff && typeof rawBaseFare === 'number' && rawBaseFare > 0 ? rawBaseFare : null;
+  const effectiveWholeVehicleFare =
+    isVerifiedTariff && typeof rawTotalFare === 'number' && rawTotalFare > 0
+      ? rawTotalFare
+      : baseFare;
+  const totalFare = isWholeVehicle
+    ? effectiveWholeVehicleFare
+    : baseFare !== null
+    ? rawTotalFare && rawTotalFare > 0 && passengers === (propPassengers || 1)
+      ? rawTotalFare
+      : baseFare * passengers
+    : null;
 
   const tariffSource = isVerifiedTariff && propTariffSource ? propTariffSource : 'UNVERIFIED';
 
@@ -57,9 +63,10 @@ export default function ConductorSlipModal({
       origin,
       destination,
       vehicle,
-      passengers,
-      baseFare,
+      passengers: isWholeVehicle ? 1 : passengers,
+      baseFare: isWholeVehicle ? effectiveWholeVehicleFare : baseFare,
       totalFare,
+      chargeBasis: isWholeVehicle ? 'whole_vehicle' : 'per_passenger',
       timestamp: openTimestamp,
       tariffSource
     });
@@ -148,26 +155,30 @@ export default function ConductorSlipModal({
             <span className="font-semibold text-slate-900 text-right">{vehicle || 'Not specified'}</span>
           </div>
           <div className="flex justify-between items-center">
-            <span className="text-slate-500">Passengers:</span>
-            <div className="flex items-center gap-2">
-              <button
-                type="button"
-                onClick={() => setPassengers((p) => Math.max(1, p - 1))}
-                aria-label="Decrease passengers"
-                className="w-7 h-7 rounded-md bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold flex items-center justify-center"
-              >
-                -
-              </button>
-              <span className="font-bold w-4 text-center text-slate-900">{passengers}</span>
-              <button
-                type="button"
-                onClick={() => setPassengers((p) => Math.min(10, p + 1))}
-                aria-label="Increase passengers"
-                className="w-7 h-7 rounded-md bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold flex items-center justify-center"
-              >
-                +
-              </button>
-            </div>
+            <span className="text-slate-500">{isWholeVehicle ? 'Basis:' : 'Passengers:'}</span>
+            {isWholeVehicle ? (
+              <span className="font-bold text-slate-900">Whole vehicle</span>
+            ) : (
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => setPassengers((p) => Math.max(1, p - 1))}
+                  aria-label="Decrease passengers"
+                  className="w-7 h-7 rounded-md bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold flex items-center justify-center"
+                >
+                  -
+                </button>
+                <span className="font-bold w-4 text-center text-slate-900">{passengers}</span>
+                <button
+                  type="button"
+                  onClick={() => setPassengers((p) => Math.min(10, p + 1))}
+                  aria-label="Increase passengers"
+                  className="w-7 h-7 rounded-md bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold flex items-center justify-center"
+                >
+                  +
+                </button>
+              </div>
+            )}
           </div>
           <div className="flex justify-between border-t pt-2.5 border-slate-200 text-sm font-bold">
             <span className="text-slate-900">Reference Benchmark:</span>

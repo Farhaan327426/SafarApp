@@ -1990,9 +1990,14 @@ export default function App() {
         origin={from}
         destination={to}
         vehicle={chosenVehicle?.label}
-        farePerSeat={displayFare}
+        farePerSeat={fareParts.isVerifiedTariff ? fareParts.totalSingle : null}
         totalFare={displayFare}
         passengers={1}
+        isWholeVehicle={
+          fareParts?.provenance?.chargeBasis === "whole_vehicle" ||
+          !chosenVehicle?.isPerSeat ||
+          priceMode === "full-cab"
+        }
         isVerifiedTariff={Boolean(fareParts.isVerifiedTariff && displayFare !== null)}
         tariffSource={fareParts?.provenance?.notificationNumber || "UNVERIFIED"}
       />

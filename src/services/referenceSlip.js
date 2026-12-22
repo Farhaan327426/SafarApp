@@ -19,6 +19,7 @@ export const SLIP_DISCLAIMER =
  * @param {number} [params.passengers=1]
  * @param {number | null} [params.baseFare=null]
  * @param {number | null} [params.totalFare=null]
+ * @param {string} [params.chargeBasis='per_passenger']
  * @param {number} [params.timestamp]
  * @param {string} [params.tariffSource='UNVERIFIED']
  * @returns {string}
@@ -30,16 +31,22 @@ export function buildReferenceSlipPayload({
   passengers = 1,
   baseFare = null,
   totalFare = null,
+  chargeBasis = 'per_passenger',
   timestamp = Date.now(),
   tariffSource = 'UNVERIFIED'
 }) {
+  const isWholeVehicle = chargeBasis === 'whole_vehicle';
+  const normalizedPax = isWholeVehicle ? 1 : Math.max(1, Number(passengers) || 1);
   const verifiedAmount = typeof baseFare === 'number' && baseFare > 0 ? baseFare : null;
-  const computedTotal =
-    typeof totalFare === 'number' && totalFare > 0
+  const computedTotal = isWholeVehicle
+    ? typeof totalFare === 'number' && totalFare > 0
       ? totalFare
-      : verifiedAmount !== null
-      ? verifiedAmount * passengers
-      : null;
+      : verifiedAmount
+    : typeof totalFare === 'number' && totalFare > 0
+    ? totalFare
+    : verifiedAmount !== null
+    ? verifiedAmount * normalizedPax
+    : null;
 
   const payload = {
     v: 2,
@@ -49,9 +56,9 @@ export function buildReferenceSlipPayload({
     o: origin || 'Not specified',
     d: destination || 'Not specified',
     veh: vehicle || 'Not specified',
-    pax: passengers,
+    pax: normalizedPax,
     fare: computedTotal,
-    seat: verifiedAmount,
+    seat: isWholeVehicle ? null : verifiedAmount,
     ts: timestamp,
     src: tariffSource || 'UNVERIFIED'
   };

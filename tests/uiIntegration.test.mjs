@@ -249,4 +249,22 @@ test('P0 Compliance — Contacts, Dispute Comparison, and Reference Slip', async
     assert.equal(parsed.disclaimer, SLIP_TITLE);
     assert.equal(parsed.fare, null);
   });
+
+  await t.test('QR reference slip does not multiply whole-vehicle fare by passenger count', () => {
+    const payloadJson = buildReferenceSlipPayload({
+      origin: 'Srinagar',
+      destination: 'Gulmarg',
+      vehicle: 'Sedan Taxi',
+      passengers: 4,
+      baseFare: 1200,
+      totalFare: 1200,
+      chargeBasis: 'whole_vehicle',
+      timestamp: 1757157600000,
+      tariffSource: 'S.O. 126'
+    });
+    const parsed = JSON.parse(payloadJson);
+    assert.equal(parsed.pax, 1);
+    assert.equal(parsed.fare, 1200);
+    assert.equal(parsed.seat, null);
+  });
 });
