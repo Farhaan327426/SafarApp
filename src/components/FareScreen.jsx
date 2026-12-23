@@ -214,7 +214,8 @@ export default function FareScreen({
               </p>
               <p className="mt-1 text-sm">{fareParts?.chargeBasisLabel}</p>
               <p className="mt-3 text-sm">
-                Source: {provenance.notificationNumber}, {provenance.notificationDate}
+                As per latest notified government fare ({provenance.notificationNumber},{" "}
+                {provenance.notificationDate})
               </p>
             </>
           ) : (
