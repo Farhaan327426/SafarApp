@@ -38,8 +38,7 @@ import ConductorSlipModal from "./components/ConductorSlipModal.jsx";
 import VehicleIllustration, {
   VEHICLE_VISUAL_META,
 } from "./components/VehicleIllustration.jsx";
-import DesktopView from "./components/DesktopView.jsx";
-import MobileView from "./components/MobileView.jsx";
+import FareScreen from "./components/FareScreen.jsx";
 import {
   VEHICLE_OPERATIONAL_ZONES,
   resolveRouteProfile,
@@ -1206,42 +1205,6 @@ export default function App() {
 
           {/* Right Action Utilities */}
           <div className="flex items-center gap-2 sm:gap-3">
-            {/* Dedicated PC / Mobile View Switcher */}
-            <div className="flex items-center p-1 bg-[#edf3eb] rounded-xl border border-[#dce5dc]" title="Switch between PC Command Center and Mobile App interfaces">
-              <button
-                onClick={() => handleViewportChange("auto")}
-                className={`px-2 py-1 rounded-lg text-[10.5px] font-bold transition ${viewportMode === "auto"
-                  ? "bg-[#234b4c] text-[#f4f6ed] shadow-xs"
-                  : "text-[#4a6d65] hover:text-[#234b4c]"
-                  }`}
-                title="Automatically adapt to screen width"
-              >
-                Auto
-              </button>
-              <button
-                onClick={() => handleViewportChange("pc")}
-                className={`flex items-center gap-1 px-2.5 py-1 rounded-lg text-[10.5px] font-bold transition ${viewportMode === "pc"
-                  ? "bg-[#234b4c] text-[#f4f6ed] shadow-xs"
-                  : "text-[#4a6d65] hover:text-[#234b4c]"
-                  }`}
-                title="Force PC / Desktop Command Center view"
-              >
-                <Monitor size={12} />
-                <span className="hidden sm:inline">PC</span>
-              </button>
-              <button
-                onClick={() => handleViewportChange("mobile")}
-                className={`flex items-center gap-1 px-2.5 py-1 rounded-lg text-[10.5px] font-bold transition ${viewportMode === "mobile"
-                  ? "bg-[#234b4c] text-[#f4f6ed] shadow-xs"
-                  : "text-[#4a6d65] hover:text-[#234b4c]"
-                  }`}
-                title="Force Mobile App view"
-              >
-                <Smartphone size={12} />
-                <span className="hidden sm:inline">Mobile</span>
-              </button>
-            </div>
-
             <div className="hidden xl:flex items-center gap-2 px-3 py-1.5 rounded-xl bg-amber-50 border border-amber-200 text-[11px] text-amber-900 font-medium">
               <span className="relative flex h-2 w-2 rounded-full bg-amber-500"></span>
               <span>{verifiedTariffCount}/11 Tariffs Verified</span>
@@ -1330,114 +1293,34 @@ export default function App() {
       {/* Main App Body */}
       <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
         {activeNav === "Fare calculator" && (
-          effectiveView === "pc" ? (
-            <DesktopView
-              from={from}
-              to={to}
-              distance={distance}
-              setDistance={setDistance}
-              handleFromChange={handleFromChange}
-              handleToChange={handleToChange}
-              handleSwap={handleSwap}
-              handleLocationPick={handleLocationPick}
-              searchFromFocus={searchFromFocus}
-              setSearchFromFocus={setSearchFromFocus}
-              searchToFocus={searchToFocus}
-              setSearchToFocus={setSearchToFocus}
-              vehicle={vehicle}
-              setVehicle={setVehicle}
-              chosenVehicle={chosenVehicle}
-              eligibleVehicles={eligibleVehicles}
-              visibleVehicles={visibleVehicles}
-              vehicleCategories={vehicleCategories}
-              vehicleCategoryFilter={vehicleCategoryFilter}
-              setVehicleCategoryFilter={setVehicleCategoryFilter}
-              categoryCounts={categoryCounts}
-              vehicleViewMode={vehicleViewMode}
-              setVehicleViewMode={setVehicleViewMode}
-              activePresets={activePresets}
-              handleSelectPreset={handleSelectPreset}
-              popularLocations={popularLocations}
-              currentRouteMeta={currentRouteMeta}
-              currentRouteProfile={currentRouteProfile}
-              terrainRegion={terrainRegion}
-              setTerrainRegion={setTerrainRegion}
-              userRegionOverride={userRegionOverride}
-              setUserRegionOverride={setUserRegionOverride}
-              contextAlerts={contextAlerts}
-              fareParts={fareParts}
-              displayFare={displayFare}
-              fareState={fareState}
-              priceMode={priceMode}
-              setPriceMode={setPriceMode}
-              handleShare={handleShare}
-              setShowConductorSlip={setShowConductorSlip}
-              setShowFleetGuide={setShowFleetGuide}
-              setInspectedVehicleKey={setInspectedVehicleKey}
-              showToast={showToast}
-              hasRoute={hasRoute}
-              getVehicleQuote={getVehicleQuote}
-              matchedCorridor={matchedCorridor}
-              syncState={syncState}
-            />
-          ) : (
-            <div className={isScreenMobile ? "w-full" : "max-w-md mx-auto py-2"}>
-              {!isScreenMobile && (
-                <div className="mb-3 text-center">
-                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold bg-[#edf5ee] text-[#234b4c] border border-[#d2e4d4] shadow-xs">
-                    Mobile View Mode Active (Use Top Switcher for PC View)
-                  </span>
-                </div>
-              )}
-              <MobileView
-                from={from}
-                to={to}
-                distance={distance}
-                setDistance={setDistance}
-                handleFromChange={handleFromChange}
-                handleToChange={handleToChange}
-                handleSwap={handleSwap}
-                handleLocationPick={handleLocationPick}
-                searchFromFocus={searchFromFocus}
-                setSearchFromFocus={setSearchFromFocus}
-                searchToFocus={searchToFocus}
-                setSearchToFocus={setSearchToFocus}
-                vehicle={vehicle}
-                setVehicle={setVehicle}
-                chosenVehicle={chosenVehicle}
-                eligibleVehicles={eligibleVehicles}
-                visibleVehicles={visibleVehicles}
-                vehicleCategories={vehicleCategories}
-                vehicleCategoryFilter={vehicleCategoryFilter}
-                setVehicleCategoryFilter={setVehicleCategoryFilter}
-                categoryCounts={categoryCounts}
-                activePresets={activePresets}
-                handleSelectPreset={handleSelectPreset}
-                popularLocations={popularLocations}
-                currentRouteMeta={currentRouteMeta}
-                currentRouteProfile={currentRouteProfile}
-                terrainRegion={terrainRegion}
-                setTerrainRegion={setTerrainRegion}
-                userRegionOverride={userRegionOverride}
-                setUserRegionOverride={setUserRegionOverride}
-                contextAlerts={contextAlerts}
-                fareParts={fareParts}
-                displayFare={displayFare}
-                fareState={fareState}
-                priceMode={priceMode}
-                setPriceMode={setPriceMode}
-                handleShare={handleShare}
-                setShowConductorSlip={setShowConductorSlip}
-                setShowFleetGuide={setShowFleetGuide}
-                setInspectedVehicleKey={setInspectedVehicleKey}
-                showToast={showToast}
-                hasRoute={hasRoute}
-                getVehicleQuote={getVehicleQuote}
-                matchedCorridor={matchedCorridor}
-                syncState={syncState}
-              />
-            </div>
-          )
+          <FareScreen
+            from={from}
+            to={to}
+            distance={distance}
+            setDistance={setDistance}
+            handleFromChange={handleFromChange}
+            handleToChange={handleToChange}
+            handleSwap={handleSwap}
+            popularLocations={popularLocations}
+            chosenVehicle={chosenVehicle}
+            eligibleVehicles={eligibleVehicles}
+            setVehicle={setVehicle}
+            getVehicleQuote={getVehicleQuote}
+            currentRouteProfile={currentRouteProfile}
+            userRegionOverride={userRegionOverride}
+            setUserRegionOverride={setUserRegionOverride}
+            contextAlerts={contextAlerts}
+            fareParts={fareParts}
+            displayFare={displayFare}
+            fareState={fareState}
+            priceMode={priceMode}
+            setPriceMode={setPriceMode}
+            handleShare={handleShare}
+            setShowConductorSlip={setShowConductorSlip}
+            hasRoute={hasRoute}
+            matchedCorridor={matchedCorridor}
+            showToast={showToast}
+          />
         )}
 
         {activeNav === "Sample routes" && isFeatureEnabled("sampleRecentEstimates") && (

@@ -328,8 +328,24 @@ test('P0 Compliance — Contacts, Dispute Comparison, and Reference Slip', async
     assert.ok(!appSource.includes('s1.toLowerCase() === s2.toLowerCase()'), '3 km same-place default must be removed');
     assert.ok(appSource.includes('const loadRoute ='), 'loadRoute helper must be used for presets and samples');
     assert.ok(appSource.includes('Number(distance) === matchedCorridor.roadNetworkDistance'), 'Edited distances must not remain verified');
-    assert.ok(appSource.includes('fareState={fareState}'), 'MobileView must receive fareState');
+    assert.ok(appSource.includes('fareState={fareState}'), 'FareScreen must receive fareState');
     assert.ok(!/\n\s*base:\s*\d+/.test(appSource), 'Unused hardcoded base fares must be removed from vehicleOptions');
     assert.ok(!/\n\s*perKm:\s*[\d.]+/.test(appSource), 'Unused hardcoded perKm rates must be removed from vehicleOptions');
+  });
+
+  await t.test('FareScreen is wired as the single responsive layout with safe distance/basis checks', () => {
+    const appSource = readFileSync(new URL('../src/App.jsx', import.meta.url), 'utf-8');
+    const fareScreenSource = readFileSync(new URL('../src/components/FareScreen.jsx', import.meta.url), 'utf-8');
+    assert.ok(appSource.includes('<FareScreen'), 'App.jsx must render FareScreen');
+    assert.ok(!appSource.includes('handleViewportChange("pc")'), 'Auto/PC/Mobile switcher must be removed');
+    assert.ok(
+      fareScreenSource.includes('Number(distance) === matchedCorridor.roadNetworkDistance'),
+      'FareScreen must invalidate verified corridor status when distance is edited'
+    );
+    assert.ok(
+      fareScreenSource.includes('fareParts?.provenance?.chargeBasis === "whole_vehicle"'),
+      'FareScreen whole-vehicle toggle must check tariff chargeBasis'
+    );
+    assert.ok(fareScreenSource.includes('aria-live="polite"'), 'FareScreen fare card must be aria-live');
   });
 });
