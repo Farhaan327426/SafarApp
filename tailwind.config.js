@@ -10,18 +10,19 @@ export default {
         safar: {
           dark: "#234b4c",
           darker: "#1a3839",
-          terracotta: "#d36b3d",
-          amber: "#bc633a",
-          sage: "#557b72",
-          moss: "#74a181",
+          terracotta: "#a94f27",   // 5.48:1 with white, 5.04:1 on sand
+          sage: "#4a6d65",         // 5.73:1 with white, 5.27:1 on sand
+          moss: "#74a181",         // decoration only (2.9:1 with white)
           sand: "#f5f6f1",
           card: "#fbfcf8",
           sidebar: "#eaf0e9",
-          border: "#dce5dc"
+          border: "#dce5dc",       // subtle decorative dividers only
+          borderStrong: "#748a80"  // >= 3.4:1 for inputs & selectable cards
         }
       },
       fontFamily: {
-        sans: ["'Avenir Next'", "'Segoe UI'", "system-ui", "-apple-system", "sans-serif"]
+        sans: ["system-ui", "-apple-system", "'Segoe UI'", "Roboto", "sans-serif"],
+        urdu: ["'Noto Nastaliq Urdu'", "serif"]
       }
     },
   },

@@ -3,9 +3,27 @@
 @import "tailwindcss/utilities";
 
 
+/* Self-host Noto Nastaliq Urdu for offline Urdu/Kashmiri rendering.
+ * Place NotoNastaliqUrdu-Regular.woff2 in public/fonts/ to enable offline loading.
+ */
+@font-face {
+  font-family: 'Noto Nastaliq Urdu';
+  src: local('Noto Nastaliq Urdu'), url('/fonts/NotoNastaliqUrdu-Regular.woff2') format('woff2');
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: swap;
+}
+
 :root {
-  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   color-scheme: light;
+}
+
+:lang(ur),
+:lang(ks) {
+  font-family: 'Noto Nastaliq Urdu', serif;
+  line-height: 2;
+  direction: rtl;
 }
 
 body {

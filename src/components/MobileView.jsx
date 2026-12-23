@@ -142,7 +142,7 @@ export default function MobileView({
                   setDistance("");
                   showToast("Route cleared.");
                 }}
-                className="text-[10.5px] font-semibold text-[#78908a] hover:text-[#d36b3d] flex items-center gap-1"
+                className="text-[10.5px] font-semibold text-[#4a6d65] hover:text-[#a94f27] flex items-center gap-1"
               >
                 <RefreshCw size={11} /> Clear
               </button>
@@ -150,24 +150,24 @@ export default function MobileView({
 
             {/* Boarding Input */}
             <div className="relative">
-              <label className="text-[10px] font-bold uppercase text-[#78908a] mb-1 block flex items-center gap-1">
-                <span className="w-1.5 h-1.5 rounded-full bg-[#d36b3d]"></span> Boarding Point
+              <label className="text-[10px] font-bold uppercase text-[#4a6d65] mb-1 block flex items-center gap-1">
+                <span className="w-1.5 h-1.5 rounded-full bg-[#a94f27]"></span> Boarding Point
               </label>
               <div className="relative">
-                <MapPin size={15} className="absolute left-3 top-2.5 text-[#d36b3d]" />
+                <MapPin size={15} className="absolute left-3 top-2.5 text-[#a94f27]" />
                 <input
                   type="text"
                   value={from}
                   onFocus={() => setSearchFromFocus(true)}
                   onChange={(e) => handleFromChange(e.target.value)}
                   placeholder="e.g. Lal Chowk, Jammu Tawi"
-                  className="w-full pl-8 pr-2.5 py-2 rounded-xl bg-[#f6f8f3] border border-[#dce5dc] text-xs font-bold text-[#234b4c] focus:outline-none focus:ring-1 focus:ring-[#74a181]"
+                  className="w-full pl-8 pr-2.5 py-2 rounded-xl bg-[#f6f8f3] border border-[#748a80] text-xs font-bold text-[#234b4c] focus:outline-none focus:ring-1 focus:ring-[#4a6d65]"
                 />
               </div>
 
               {searchFromFocus && (
                 <div className="absolute top-full mt-1 left-0 right-0 bg-[#fbfcf8] border border-[#dce5dc] rounded-xl shadow-xl p-2 z-30 max-h-48 overflow-y-auto">
-                  <div className="flex justify-between items-center pb-1 mb-1 border-b border-[#e5ece3] text-[9.5px] font-bold text-[#78908a] uppercase">
+                  <div className="flex justify-between items-center pb-1 mb-1 border-b border-[#e5ece3] text-[9.5px] font-bold text-[#4a6d65] uppercase">
                     <span>Popular Hubs</span>
                     <span>20 Districts</span>
                   </div>
@@ -181,12 +181,12 @@ export default function MobileView({
                         className="w-full text-left px-2 py-1.5 rounded text-xs font-semibold text-[#345657] hover:bg-[#edf5ee] flex justify-between items-center"
                       >
                         <span>{loc}</span>
-                        <ChevronRight size={11} className="text-[#78908a]" />
+                        <ChevronRight size={11} className="text-[#4a6d65]" />
                       </button>
                     ))}
                   <button
                     onClick={() => setSearchFromFocus(false)}
-                    className="w-full mt-1 text-center text-[10px] font-bold text-[#78908a] py-0.5"
+                    className="w-full mt-1 text-center text-[10px] font-bold text-[#4a6d65] py-0.5"
                   >
                     Close
                   </button>
@@ -207,24 +207,24 @@ export default function MobileView({
 
             {/* Drop-off Input */}
             <div className="relative">
-              <label className="text-[10px] font-bold uppercase text-[#78908a] mb-1 block flex items-center gap-1">
-                <span className="w-1.5 h-1.5 rounded-full bg-[#557b72]"></span> Drop-off Point
+              <label className="text-[10px] font-bold uppercase text-[#4a6d65] mb-1 block flex items-center gap-1">
+                <span className="w-1.5 h-1.5 rounded-full bg-[#4a6d65]"></span> Drop-off Point
               </label>
               <div className="relative">
-                <MapPinned size={15} className="absolute left-3 top-2.5 text-[#557b72]" />
+                <MapPinned size={15} className="absolute left-3 top-2.5 text-[#4a6d65]" />
                 <input
                   type="text"
                   value={to}
                   onFocus={() => setSearchToFocus(true)}
                   onChange={(e) => handleToChange(e.target.value)}
                   placeholder="e.g. Gulmarg, Pahalgam, Katra"
-                  className="w-full pl-8 pr-2.5 py-2 rounded-xl bg-[#f6f8f3] border border-[#dce5dc] text-xs font-bold text-[#234b4c] focus:outline-none focus:ring-1 focus:ring-[#74a181]"
+                  className="w-full pl-8 pr-2.5 py-2 rounded-xl bg-[#f6f8f3] border border-[#748a80] text-xs font-bold text-[#234b4c] focus:outline-none focus:ring-1 focus:ring-[#4a6d65]"
                 />
               </div>
 
               {searchToFocus && (
                 <div className="absolute top-full mt-1 left-0 right-0 bg-[#fbfcf8] border border-[#dce5dc] rounded-xl shadow-xl p-2 z-30 max-h-48 overflow-y-auto">
-                  <div className="flex justify-between items-center pb-1 mb-1 border-b border-[#e5ece3] text-[9.5px] font-bold text-[#78908a] uppercase">
+                  <div className="flex justify-between items-center pb-1 mb-1 border-b border-[#e5ece3] text-[9.5px] font-bold text-[#4a6d65] uppercase">
                     <span>Destinations</span>
                     <span>20 Districts</span>
                   </div>
@@ -238,12 +238,12 @@ export default function MobileView({
                         className="w-full text-left px-2 py-1.5 rounded text-xs font-semibold text-[#345657] hover:bg-[#edf5ee] flex justify-between items-center"
                       >
                         <span>{loc}</span>
-                        <ChevronRight size={11} className="text-[#78908a]" />
+                        <ChevronRight size={11} className="text-[#4a6d65]" />
                       </button>
                     ))}
                   <button
                     onClick={() => setSearchToFocus(false)}
-                    className="w-full mt-1 text-center text-[10px] font-bold text-[#78908a] py-0.5"
+                    className="w-full mt-1 text-center text-[10px] font-bold text-[#4a6d65] py-0.5"
                   >
                     Close
                   </button>
@@ -257,7 +257,7 @@ export default function MobileView({
                 <span className="font-extrabold bg-[#edf5ee] px-2 py-0.5 rounded-md">
                   {distance || 0} KM
                 </span>
-                <span className="font-semibold text-[#557b72]">
+                <span className="font-semibold text-[#4a6d65]">
                   {matchedCorridor?.verified
                     ? "Verified corridor"
                     : matchedCorridor
@@ -317,7 +317,7 @@ export default function MobileView({
                   className={`px-2.5 py-1 rounded-xl text-[10.5px] font-bold shrink-0 transition ${
                     vehicleCategoryFilter === cat.key
                       ? "bg-[#234b4c] text-[#f4f6ed]"
-                      : "bg-[#edf3eb] text-[#557b72]"
+                      : "bg-[#edf3eb] text-[#4a6d65]"
                   }`}
                 >
                   {cat.label.replace(/\(\d+\)/, "")}
@@ -368,11 +368,11 @@ export default function MobileView({
                         <h4 className="font-bold text-[11px] text-[#234b4c] truncate">{v.label}</h4>
                         {isSelected && <CheckCircle2 size={11} className="text-[#234b4c]" />}
                       </div>
-                      <p className="text-[9px] text-[#78908a] truncate mt-0.5">{v.capacity}</p>
+                      <p className="text-[9px] text-[#4a6d65] truncate mt-0.5">{v.capacity}</p>
                     </div>
 
                     <div className="mt-1.5 pt-1 border-t border-[#edf3eb] flex items-center justify-between text-[9px]">
-                      <span className="text-[#78908a]">{v.isPerSeat ? "Per Seat" : "Full Cab"}</span>
+                      <span className="text-[#4a6d65]">{v.isPerSeat ? "Per Seat" : "Full Cab"}</span>
                       <span className="font-bold text-amber-800">
                         Needs review
                       </span>
@@ -392,10 +392,10 @@ export default function MobileView({
                 className="w-full flex items-center justify-between font-bold text-[#234b4c]"
               >
                 <span>View source and calculation</span>
-                <span className="text-[10px] text-[#557b72]">{showMobileSource ? "Hide" : "Show"}</span>
+                <span className="text-[10px] text-[#4a6d65]">{showMobileSource ? "Hide" : "Show"}</span>
               </button>
               {showMobileSource && (
-                <div className="pt-2 border-t border-[#e5ece3] text-[11px] text-[#557b72] space-y-1">
+                <div className="pt-2 border-t border-[#e5ece3] text-[11px] text-[#4a6d65] space-y-1">
                   <p>
                     <strong className="text-[#234b4c]">Category:</strong> {chosenVehicle.label} (
                     {chosenVehicle.isPerSeat ? "Per passenger" : "Whole vehicle"})
@@ -450,7 +450,7 @@ export default function MobileView({
               {hasRoute && fareParts.isViable && (
                 <button
                   onClick={() => setShowConductorSlip(true)}
-                  className="px-3 py-2 rounded-xl bg-[#d36b3d] text-white font-bold text-xs flex items-center gap-1 shadow-md active:scale-95 transition"
+                  className="px-3 py-2 rounded-xl bg-[#a94f27] text-white font-bold text-xs flex items-center gap-1 shadow-md active:scale-95 transition"
                 >
                   <QrCode size={13} />
                   <span>Reference Slip</span>
@@ -466,7 +466,7 @@ export default function MobileView({
         <div className="space-y-3">
           <div className="bg-[#fbfcf8] border border-[#dce5dc] rounded-2xl p-4 shadow-sm">
             <h3 className="font-extrabold text-sm text-[#234b4c]">Compare All Vehicles for this Route</h3>
-            <p className="text-[11px] text-[#78908a] mt-0.5">
+            <p className="text-[11px] text-[#4a6d65] mt-0.5">
               {from || "Origin"} → {to || "Destination"} ({distance || 0} KM)
             </p>
           </div>
@@ -495,7 +495,7 @@ export default function MobileView({
                     </div>
                     <div>
                       <h4 className="font-bold text-xs text-[#234b4c]">{v.label}</h4>
-                      <p className="text-[10px] text-[#78908a]">{v.capacity} • {v.badge}</p>
+                      <p className="text-[10px] text-[#4a6d65]">{v.capacity} • {v.badge}</p>
                     </div>
                   </div>
 
@@ -511,7 +511,7 @@ export default function MobileView({
                         Needs Review
                       </span>
                     )}
-                    <span className="text-[9.5px] text-[#78908a] block">
+                    <span className="text-[9.5px] text-[#4a6d65] block">
                       {v.isPerSeat ? "per seat" : "entire cab"}
                     </span>
                   </div>
@@ -548,20 +548,20 @@ export default function MobileView({
             <div className="space-y-2 text-xs text-[#345657]">
               <div className="p-2.5 rounded-xl bg-[#f8faf6] border border-[#e2eae0]">
                 <p className="font-bold text-[#234b4c]">1. Applicable Benchmark vs Payable Fare</p>
-                <p className="text-[11px] text-[#78908a] mt-0.5">
+                <p className="text-[11px] text-[#4a6d65] mt-0.5">
                   Notified fare schedules generally specify maximum chargeable rates for a category and permit class; local orders or route-stage tables may still apply.
                 </p>
               </div>
               <div className="p-2.5 rounded-xl bg-[#f8faf6] border border-[#e2eae0]">
                 <p className="font-bold text-[#234b4c]">2. Fare Reference Slip (Not a Ticket)</p>
-                <p className="text-[11px] text-[#78908a] mt-0.5">
+                <p className="text-[11px] text-[#4a6d65] mt-0.5">
                   SAFAR generates a personal offline journey reference slip only. It is not a government-issued ticket or proof of payment.
                 </p>
               </div>
             </div>
 
             <div className="pt-2 border-t border-[#e5ece3] space-y-2.5">
-              <p className="text-[10.5px] font-bold text-[#78908a] uppercase">
+              <p className="text-[10.5px] font-bold text-[#4a6d65] uppercase">
                 Source-Verified Contacts by Organisation
               </p>
               {contactGroups.map((group) => (
@@ -584,8 +584,8 @@ export default function MobileView({
                         )}
                       </div>
                       <p className="text-[10.5px] text-[#345657]">{entry.purpose}</p>
-                      <p className="text-[10px] text-[#78908a]">Scope: {entry.scopeLimitation}</p>
-                      <p className="text-[9.5px] text-[#557b72]">
+                      <p className="text-[10px] text-[#4a6d65]">Scope: {entry.scopeLimitation}</p>
+                      <p className="text-[9.5px] text-[#4a6d65]">
                         Verified {entry.lastVerifiedAt} •{" "}
                         <a href={entry.sourceUrl} target="_blank" rel="noopener noreferrer" className="underline">
                           Official source
@@ -618,10 +618,10 @@ export default function MobileView({
                 showToast(`Switched to ${tab.label}`);
               }}
               className={`flex flex-col items-center py-1 px-3 rounded-xl transition ${
-                isActive ? "text-[#234b4c] font-extrabold" : "text-[#78908a] font-medium"
+                isActive ? "text-[#234b4c] font-extrabold" : "text-[#4a6d65] font-medium"
               }`}
             >
-              <Icon size={18} className={isActive ? "text-[#234b4c]" : "text-[#78908a]"} />
+              <Icon size={18} className={isActive ? "text-[#234b4c]" : "text-[#4a6d65]"} />
               <span className="text-[10px] mt-0.5">{tab.label}</span>
             </button>
           );

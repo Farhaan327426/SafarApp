@@ -145,8 +145,8 @@ export default function DesktopView({
       {/* Quick Corridor Selector Bar */}
       <div className="bg-[#fbfcf8] border border-[#dce5dc] rounded-2xl p-3 shadow-xs">
         <div className="flex items-center gap-2 overflow-x-auto scrollbar-none">
-          <span className="text-xs font-bold text-[#78908a] uppercase tracking-wider shrink-0 flex items-center gap-1">
-            <Compass size={14} className="text-[#d36b3d]" /> Quick Corridors:
+          <span className="text-xs font-bold text-[#4a6d65] uppercase tracking-wider shrink-0 flex items-center gap-1">
+            <Compass size={14} className="text-[#a94f27]" /> Quick Corridors:
           </span>
           {activePresets.map((preset) => (
             <button
@@ -178,7 +178,7 @@ export default function DesktopView({
                 </div>
                 <div>
                   <h2 className="text-sm font-bold text-[#234b4c]">Origin &amp; Destination</h2>
-                  <p className="text-[10.5px] text-[#78908a]">J&amp;K Transit Corridors</p>
+                  <p className="text-[10.5px] text-[#4a6d65]">J&amp;K Transit Corridors</p>
                 </div>
               </div>
 
@@ -190,7 +190,7 @@ export default function DesktopView({
                   setTerrainRegion("kashmir-plain");
                   showToast("Cleared route inputs.");
                 }}
-                className="flex items-center gap-1 text-[11px] font-semibold text-[#78908a] hover:text-[#d36b3d] transition"
+                className="flex items-center gap-1 text-[11px] font-semibold text-[#4a6d65] hover:text-[#a94f27] transition"
               >
                 <RefreshCw size={12} />
                 <span>Reset</span>
@@ -199,26 +199,26 @@ export default function DesktopView({
 
             {/* From Input */}
             <div className="relative mb-3">
-              <label className="block text-[11px] font-bold text-[#78908a] uppercase tracking-wider mb-1 flex items-center gap-1.5">
-                <span className="w-2 h-2 rounded-full bg-[#d36b3d]"></span> Boarding Hub
+              <label className="block text-[11px] font-bold text-[#4a6d65] uppercase tracking-wider mb-1 flex items-center gap-1.5">
+                <span className="w-2 h-2 rounded-full bg-[#a94f27]"></span> Boarding Hub
               </label>
               <div className="relative">
-                <MapPin size={17} className="absolute left-3.5 top-3 text-[#d36b3d]" />
+                <MapPin size={17} className="absolute left-3.5 top-3 text-[#a94f27]" />
                 <input
                   type="text"
                   value={from}
                   onFocus={() => setSearchFromFocus(true)}
                   onChange={(e) => handleFromChange(e.target.value)}
                   placeholder="e.g. Lal Chowk, Jammu Tawi, Katra"
-                  className="w-full pl-9 pr-3 py-2.5 rounded-xl bg-[#f6f8f3] border border-[#dce5dc] text-xs font-bold text-[#234b4c] focus:outline-none focus:ring-2 focus:ring-[#74a181] focus:bg-[#ffffff] transition"
+                  className="w-full pl-9 pr-3 py-2.5 rounded-xl bg-[#f6f8f3] border border-[#748a80] text-xs font-bold text-[#234b4c] focus:outline-none focus:ring-2 focus:ring-[#4a6d65] focus:bg-[#ffffff] transition"
                 />
               </div>
 
               {searchFromFocus && (
                 <div className="absolute top-full mt-1 left-0 right-0 bg-[#fbfcf8] border border-[#dce5dc] rounded-2xl shadow-xl p-2 z-30 max-h-52 overflow-y-auto">
                   <div className="flex items-center justify-between px-2 py-1 border-b border-[#e5ece3] mb-1">
-                    <p className="text-[10px] font-bold text-[#78908a] uppercase">Popular Hubs (A-Z)</p>
-                    <span className="text-[9px] font-bold text-[#557b72] bg-[#edf5ee] px-1.5 py-0.5 rounded">20 Districts</span>
+                    <p className="text-[10px] font-bold text-[#4a6d65] uppercase">Popular Hubs (A-Z)</p>
+                    <span className="text-[9px] font-bold text-[#4a6d65] bg-[#edf5ee] px-1.5 py-0.5 rounded">20 Districts</span>
                   </div>
                   {popularLocations
                     .filter((loc) => loc.toLowerCase().includes(from.toLowerCase()))
@@ -230,12 +230,12 @@ export default function DesktopView({
                         className="w-full text-left px-2 py-1.5 rounded-lg text-xs font-semibold text-[#345657] hover:bg-[#edf5ee] flex items-center justify-between transition"
                       >
                         <span>{loc}</span>
-                        <ChevronRight size={12} className="text-[#78908a]" />
+                        <ChevronRight size={12} className="text-[#4a6d65]" />
                       </button>
                     ))}
                   <button
                     onClick={() => setSearchFromFocus(false)}
-                    className="w-full mt-1 text-center text-[10.5px] font-bold text-[#78908a] py-1 hover:text-[#d36b3d]"
+                    className="w-full mt-1 text-center text-[10.5px] font-bold text-[#4a6d65] py-1 hover:text-[#a94f27]"
                   >
                     Close
                   </button>
@@ -256,26 +256,26 @@ export default function DesktopView({
 
             {/* To Input */}
             <div className="relative mt-1 mb-3">
-              <label className="block text-[11px] font-bold text-[#78908a] uppercase tracking-wider mb-1 flex items-center gap-1.5">
-                <span className="w-2 h-2 rounded-full bg-[#557b72]"></span> Destination Hub
+              <label className="block text-[11px] font-bold text-[#4a6d65] uppercase tracking-wider mb-1 flex items-center gap-1.5">
+                <span className="w-2 h-2 rounded-full bg-[#4a6d65]"></span> Destination Hub
               </label>
               <div className="relative">
-                <MapPinned size={17} className="absolute left-3.5 top-3 text-[#557b72]" />
+                <MapPinned size={17} className="absolute left-3.5 top-3 text-[#4a6d65]" />
                 <input
                   type="text"
                   value={to}
                   onFocus={() => setSearchToFocus(true)}
                   onChange={(e) => handleToChange(e.target.value)}
                   placeholder="e.g. Gulmarg, Pahalgam, Baramulla"
-                  className="w-full pl-9 pr-3 py-2.5 rounded-xl bg-[#f6f8f3] border border-[#dce5dc] text-xs font-bold text-[#234b4c] focus:outline-none focus:ring-2 focus:ring-[#74a181] focus:bg-[#ffffff] transition"
+                  className="w-full pl-9 pr-3 py-2.5 rounded-xl bg-[#f6f8f3] border border-[#748a80] text-xs font-bold text-[#234b4c] focus:outline-none focus:ring-2 focus:ring-[#4a6d65] focus:bg-[#ffffff] transition"
                 />
               </div>
 
               {searchToFocus && (
                 <div className="absolute top-full mt-1 left-0 right-0 bg-[#fbfcf8] border border-[#dce5dc] rounded-2xl shadow-xl p-2 z-30 max-h-52 overflow-y-auto">
                   <div className="flex items-center justify-between px-2 py-1 border-b border-[#e5ece3] mb-1">
-                    <p className="text-[10px] font-bold text-[#78908a] uppercase">Destinations (A-Z)</p>
-                    <span className="text-[9px] font-bold text-[#557b72] bg-[#edf5ee] px-1.5 py-0.5 rounded">20 Districts</span>
+                    <p className="text-[10px] font-bold text-[#4a6d65] uppercase">Destinations (A-Z)</p>
+                    <span className="text-[9px] font-bold text-[#4a6d65] bg-[#edf5ee] px-1.5 py-0.5 rounded">20 Districts</span>
                   </div>
                   {popularLocations
                     .filter((loc) => loc.toLowerCase().includes(to.toLowerCase()))
@@ -287,12 +287,12 @@ export default function DesktopView({
                         className="w-full text-left px-2 py-1.5 rounded-lg text-xs font-semibold text-[#345657] hover:bg-[#edf5ee] flex items-center justify-between transition"
                       >
                         <span>{loc}</span>
-                        <ChevronRight size={12} className="text-[#78908a]" />
+                        <ChevronRight size={12} className="text-[#4a6d65]" />
                       </button>
                     ))}
                   <button
                     onClick={() => setSearchToFocus(false)}
-                    className="w-full mt-1 text-center text-[10.5px] font-bold text-[#78908a] py-1 hover:text-[#d36b3d]"
+                    className="w-full mt-1 text-center text-[10.5px] font-bold text-[#4a6d65] py-1 hover:text-[#a94f27]"
                   >
                     Close
                   </button>
@@ -303,7 +303,7 @@ export default function DesktopView({
             {/* Geodesic Distance & Highway Metadata */}
             <div className="p-3 rounded-2xl bg-[#edf5ee] border border-[#d2e4d4] space-y-2">
               <div className="flex items-center justify-between text-xs">
-                <span className="text-[#78908a] font-medium">Road Distance:</span>
+                <span className="text-[#4a6d65] font-medium">Road Distance:</span>
                 <div className="flex items-center gap-1.5">
                   <span className="font-extrabold text-[#234b4c] text-sm">{distance || 0} KM</span>
                   <input
@@ -319,19 +319,19 @@ export default function DesktopView({
               </div>
 
               <div className="flex items-center justify-between text-xs">
-                <span className="text-[#78908a] font-medium">Drive Duration:</span>
+                <span className="text-[#4a6d65] font-medium">Drive Duration:</span>
                 <span className="font-bold text-[#345657]">{currentRouteMeta.duration}</span>
               </div>
 
               <div className="flex items-center justify-between text-xs">
-                <span className="text-[#78908a] font-medium">Terrain Profile:</span>
+                <span className="text-[#4a6d65] font-medium">Terrain Profile:</span>
                 <span className="font-semibold text-[#426a54] text-[11px]">
                   {currentRouteMeta.terrain}
                 </span>
               </div>
 
               <div className="flex items-center justify-between text-xs pt-1 border-t border-[#d8e8da]">
-                <span className="text-[#78908a] font-medium">Highway:</span>
+                <span className="text-[#4a6d65] font-medium">Highway:</span>
                 <span className="font-semibold text-[#234b4c] text-[11px] truncate max-w-[170px]" title={currentRouteMeta.highway}>
                   {currentRouteMeta.highway}
                 </span>
@@ -374,8 +374,8 @@ export default function DesktopView({
 
           {/* Mountain Pass Advisory & Hazard Center */}
           <div className="bg-[#fbfcf8] border border-[#dce5dc] rounded-3xl p-5 shadow-sm space-y-3">
-            <h3 className="font-bold text-xs uppercase tracking-wider text-[#78908a] flex items-center gap-1.5">
-              <ShieldCheck size={14} className="text-[#557b72]" /> Seasonal &amp; Corridor Advisories (Reference)
+            <h3 className="font-bold text-xs uppercase tracking-wider text-[#4a6d65] flex items-center gap-1.5">
+              <ShieldCheck size={14} className="text-[#4a6d65]" /> Seasonal &amp; Corridor Advisories (Reference)
             </h3>
 
             {contextAlerts.isWinterClosure && (
@@ -392,7 +392,7 @@ export default function DesktopView({
 
             {contextAlerts.isBatamalooNorthRedirect && (
               <div className="p-3 rounded-xl bg-[#fdf5eb] border border-[#f0cfa0] text-[#784319] text-xs flex items-start gap-2">
-                <AlertTriangle size={15} className="text-[#d36b3d] shrink-0 mt-0.5" />
+                <AlertTriangle size={15} className="text-[#a94f27] shrink-0 mt-0.5" />
                 <div>
                   <p className="font-bold text-[11px]">North Terminal Notice</p>
                   <p className="text-[10.5px] mt-0.5 text-[#8f5223]">
@@ -404,7 +404,7 @@ export default function DesktopView({
 
             {contextAlerts.isFrontier && (
               <div className="p-3 rounded-xl bg-[#f0f4ee] border border-[#c3d8c6] text-[#234b4c] text-xs flex items-start gap-2">
-                <ShieldCheck size={15} className="text-[#557b72] shrink-0 mt-0.5" />
+                <ShieldCheck size={15} className="text-[#4a6d65] shrink-0 mt-0.5" />
                 <div>
                   <p className="font-bold text-[11px]">Frontier / LOC Transit Zone</p>
                   <p className="text-[10.5px] mt-0.5 text-[#345657]">
@@ -417,7 +417,7 @@ export default function DesktopView({
             {!contextAlerts.isWinterClosure && !contextAlerts.isBatamalooNorthRedirect && !contextAlerts.isFrontier && (
               <div className="p-3 rounded-xl bg-[#edf5ee] border border-[#d2e4d4] text-[11px] text-[#345657]">
                 <p className="font-semibold">Arterial Highways Clear</p>
-                <p className="text-[10.5px] text-[#557b72] mt-0.5">
+                <p className="text-[10.5px] text-[#4a6d65] mt-0.5">
                   NH-44 Expressway, Chenani-Nashri Tunnel, and Navyug Tunnel operational.
                 </p>
               </div>
@@ -436,7 +436,7 @@ export default function DesktopView({
                 </div>
                 <div>
                   <h2 className="text-sm font-bold text-[#234b4c]">Vehicle &amp; Service Categories</h2>
-                  <p className="text-[10.5px] text-[#78908a]">11 Canonical J&amp;K Categories</p>
+                  <p className="text-[10.5px] text-[#4a6d65]">11 Canonical J&amp;K Categories</p>
                 </div>
               </div>
 
@@ -448,7 +448,7 @@ export default function DesktopView({
                     className={`flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-bold transition ${
                       vehicleViewMode === "visual"
                         ? "bg-[#234b4c] text-[#f4f6ed] shadow-xs"
-                        : "text-[#557b72] hover:text-[#234b4c]"
+                        : "text-[#4a6d65] hover:text-[#234b4c]"
                     }`}
                     title="Visual HD Cards"
                   >
@@ -460,7 +460,7 @@ export default function DesktopView({
                     className={`flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-bold transition ${
                       vehicleViewMode === "table"
                         ? "bg-[#234b4c] text-[#f4f6ed] shadow-xs"
-                        : "text-[#557b72] hover:text-[#234b4c]"
+                        : "text-[#4a6d65] hover:text-[#234b4c]"
                     }`}
                     title="Compare Table"
                   >
@@ -493,7 +493,7 @@ export default function DesktopView({
                     className={`px-3 py-1 rounded-xl text-xs font-bold shrink-0 transition ${
                       vehicleCategoryFilter === cat.key
                         ? "bg-[#234b4c] text-[#f4f6ed] shadow-xs"
-                        : "bg-[#f0f4ee] text-[#557b72] hover:bg-[#e4ece2]"
+                        : "bg-[#f0f4ee] text-[#4a6d65] hover:bg-[#e4ece2]"
                     }`}
                   >
                     {cat.label.replace(/\(\d+\)/, `(${count})`)}
@@ -553,13 +553,13 @@ export default function DesktopView({
                       <div>
                         <div className="flex items-center justify-between">
                           <h4 className="font-bold text-xs text-[#234b4c] truncate">{v.label}</h4>
-                          {isSelected && <CheckCircle2 size={13} className="text-[#557b72]" />}
+                          {isSelected && <CheckCircle2 size={13} className="text-[#4a6d65]" />}
                         </div>
-                        <p className="text-[10px] text-[#78908a] truncate mt-0.5">{visualMeta?.name || v.sublabel}</p>
+                        <p className="text-[10px] text-[#4a6d65] truncate mt-0.5">{visualMeta?.name || v.sublabel}</p>
                       </div>
 
                       <div className="mt-2 pt-1.5 border-t border-[#e2eae0] flex items-center justify-between text-[10px]">
-                        <span className="text-[#78908a]">{v.capacity}</span>
+                        <span className="text-[#4a6d65]">{v.capacity}</span>
                         <span className="font-bold text-[#234b4c]">
                           {v.isPerSeat ? "Per Seat" : "Full Cab"}
                         </span>
@@ -572,7 +572,7 @@ export default function DesktopView({
               /* View Mode 2: Multi-Vehicle Side-by-Side Comparison Matrix */
               <div className="overflow-x-auto border border-[#e2eae0] rounded-2xl bg-white max-h-[720px] overflow-y-auto">
                 <table className="w-full text-left text-xs border-collapse">
-                  <thead className="sticky top-0 bg-[#edf5ee] border-b border-[#dce5dc] z-10 text-[10px] uppercase text-[#78908a]">
+                  <thead className="sticky top-0 bg-[#edf5ee] border-b border-[#dce5dc] z-10 text-[10px] uppercase text-[#4a6d65]">
                     <tr>
                       <th className="py-2.5 px-3">Vehicle Type</th>
                       <th className="py-2.5 px-3">Category</th>
@@ -605,7 +605,7 @@ export default function DesktopView({
                             </div>
                             <span className="truncate max-w-[120px] text-[#234b4c] font-bold">{v.label}</span>
                           </td>
-                          <td className="py-2.5 px-3 text-[11px] text-[#78908a]">
+                          <td className="py-2.5 px-3 text-[11px] text-[#4a6d65]">
                             {v.category === "bus" ? "Stage Bus" : v.category === "shared" ? "Shared Cab" : v.category === "ev" ? "EV / Auto" : "Contract Taxi"}
                           </td>
                           <td className="py-2.5 px-3 text-right">
@@ -621,7 +621,7 @@ export default function DesktopView({
                               </span>
                             )}
                           </td>
-                          <td className="py-2.5 px-3 text-[11px] text-[#557b72]">{v.capacity}</td>
+                          <td className="py-2.5 px-3 text-[11px] text-[#4a6d65]">{v.capacity}</td>
                           <td className="py-2.5 px-3 text-center">
                             <button
                               onClick={(e) => {
@@ -673,7 +673,7 @@ export default function DesktopView({
                 <button
                   onClick={() => setPriceMode("per-seat")}
                   className={`flex-1 py-1 text-[11px] font-bold rounded-lg transition ${
-                    priceMode === "per-seat" ? "bg-[#d36b3d] text-white" : "text-[#c4d6cb]"
+                    priceMode === "per-seat" ? "bg-[#a94f27] text-white" : "text-[#c4d6cb]"
                   }`}
                 >
                   Per Passenger
@@ -681,7 +681,7 @@ export default function DesktopView({
                 <button
                   onClick={() => setPriceMode("full-cab")}
                   className={`flex-1 py-1 text-[11px] font-bold rounded-lg transition ${
-                    priceMode === "full-cab" ? "bg-[#d36b3d] text-white" : "text-[#c4d6cb]"
+                    priceMode === "full-cab" ? "bg-[#a94f27] text-white" : "text-[#c4d6cb]"
                   }`}
                 >
                   Whole Vehicle
@@ -748,7 +748,7 @@ export default function DesktopView({
               {hasRoute && fareParts.isViable && (
                 <button
                   onClick={() => setShowConductorSlip(true)}
-                  className="flex-1 py-2 rounded-xl bg-[#d36b3d] text-white font-bold text-xs hover:bg-[#c05e32] transition flex items-center justify-center gap-1.5 shadow-sm"
+                  className="flex-1 py-2 rounded-xl bg-[#a94f27] text-white font-bold text-xs hover:bg-[#8f401e] transition flex items-center justify-center gap-1.5 shadow-sm"
                 >
                   <QrCode size={13} />
                   <span>Reference Slip</span>
@@ -777,19 +777,19 @@ export default function DesktopView({
               className="w-full flex items-center justify-between font-bold text-xs text-[#234b4c] uppercase tracking-wider pb-2 border-b border-[#e5ece3]"
             >
               <span>View Source &amp; Calculation</span>
-              <span className="text-[10px] text-[#557b72]">{showSourceDetails ? "Hide" : "Show"}</span>
+              <span className="text-[10px] text-[#4a6d65]">{showSourceDetails ? "Hide" : "Show"}</span>
             </button>
-            <div className="flex justify-between text-[#78908a] gap-2">
+            <div className="flex justify-between text-[#4a6d65] gap-2">
               <span>Vehicle Category:</span>
               <span className="font-semibold text-[#234b4c] text-right">{chosenVehicle.label}</span>
             </div>
-            <div className="flex justify-between text-[#78908a] gap-2">
+            <div className="flex justify-between text-[#4a6d65] gap-2">
               <span>Charge Basis:</span>
               <span className="font-semibold text-[#234b4c] text-right">
                 {fareParts.chargeBasisLabel || (chosenVehicle.isPerSeat ? "Per passenger" : "Whole vehicle")}
               </span>
             </div>
-            <div className="flex justify-between text-[#78908a] gap-2">
+            <div className="flex justify-between text-[#4a6d65] gap-2">
               <span>Route Applicability:</span>
               <span className="font-semibold text-[#234b4c] text-right">
                 {matchedCorridor?.verified
@@ -799,12 +799,12 @@ export default function DesktopView({
                   : "Estimated distance — stage schedule not verified"}
               </span>
             </div>
-            <div className="flex justify-between text-[#78908a] gap-2">
+            <div className="flex justify-between text-[#4a6d65] gap-2">
               <span>Distance Input:</span>
               <span className="font-semibold text-[#234b4c]">{distance || 0} KM</span>
             </div>
             {showSourceDetails && (
-              <div className="pt-2 border-t border-[#e5ece3] space-y-1.5 text-[11px] text-[#557b72]">
+              <div className="pt-2 border-t border-[#e5ece3] space-y-1.5 text-[11px] text-[#4a6d65]">
                 <p>
                   <strong className="text-[#234b4c]">Notification &amp; Date:</strong>{" "}
                   {fareParts?.provenance?.notificationNumber

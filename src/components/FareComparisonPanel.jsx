@@ -100,10 +100,10 @@ export default function FareComparisonPanel({
   return (
     <div className="bg-[#fbfcf8] border border-[#dce5dc] rounded-3xl p-4 sm:p-5 shadow-sm space-y-3">
       <div className="flex items-center gap-2 pb-2.5 border-b border-[#e5ece3]">
-        <ShieldAlert size={16} className="text-[#d36b3d] shrink-0" />
+        <ShieldAlert size={16} className="text-[#a94f27] shrink-0" />
         <div>
           <h3 className="font-bold text-xs text-[#234b4c]">Fare Protection &amp; Comparison</h3>
-          <p className="text-[10px] text-[#78908a]">
+          <p className="text-[10px] text-[#4a6d65]">
             Non-accusatory comparison against verified benchmarks when available
           </p>
         </div>
@@ -111,13 +111,13 @@ export default function FareComparisonPanel({
 
       <div className="p-2.5 rounded-xl bg-[#f4f7f2] border border-[#dce5dc] text-[11px] space-y-1">
         <div className="flex justify-between gap-2">
-          <span className="text-[#78908a]">Route:</span>
+          <span className="text-[#4a6d65]">Route:</span>
           <span className="font-bold text-[#234b4c] text-right">
             {hasRoute ? `${from} → ${to}` : 'Select origin & destination first'}
           </span>
         </div>
         <div className="flex justify-between gap-2">
-          <span className="text-[#78908a]">Verified Benchmark:</span>
+          <span className="text-[#4a6d65]">Verified Benchmark:</span>
           <span className="font-bold text-[#234b4c]">
             {isVerifiedTariff ? `₹${displayFare}` : 'Tariff not verified'}
           </span>
@@ -126,24 +126,24 @@ export default function FareComparisonPanel({
 
       <div className={`grid ${compact ? 'grid-cols-1' : 'grid-cols-2'} gap-2`}>
         <div>
-          <label className="block text-[10px] font-bold text-[#78908a] uppercase mb-1">
+          <label className="block text-[10px] font-bold text-[#4a6d65] uppercase mb-1">
             Date of travel
           </label>
           <input
             type="date"
             value={travelDate}
             onChange={(e) => setTravelDate(e.target.value)}
-            className="w-full py-1.5 px-2.5 rounded-xl bg-[#f6f8f3] border border-[#dce5dc] text-xs font-semibold text-[#234b4c]"
+            className="w-full py-1.5 px-2.5 rounded-xl bg-[#f6f8f3] border border-[#748a80] text-xs font-semibold text-[#234b4c]"
           />
         </div>
         <div>
-          <label className="block text-[10px] font-bold text-[#78908a] uppercase mb-1">
+          <label className="block text-[10px] font-bold text-[#4a6d65] uppercase mb-1">
             Amount covers
           </label>
           <select
             value={demandedCoversBasis}
             onChange={(e) => setDemandedCoversBasis(e.target.value)}
-            className="w-full py-1.5 px-2 rounded-xl bg-[#f6f8f3] border border-[#dce5dc] text-xs font-semibold text-[#234b4c]"
+            className="w-full py-1.5 px-2 rounded-xl bg-[#f6f8f3] border border-[#748a80] text-xs font-semibold text-[#234b4c]"
           >
             <option value="per_passenger">Per passenger</option>
             <option value="whole_vehicle">Whole vehicle</option>
@@ -153,7 +153,7 @@ export default function FareComparisonPanel({
       </div>
 
       <div>
-        <label className="block text-[10px] font-bold text-[#78908a] uppercase mb-1">
+        <label className="block text-[10px] font-bold text-[#4a6d65] uppercase mb-1">
           Amount requested (₹)
         </label>
         <input
@@ -162,12 +162,12 @@ export default function FareComparisonPanel({
           placeholder="Enter amount requested"
           value={amountDemanded}
           onChange={(e) => setAmountDemanded(e.target.value)}
-          className="w-full py-1.5 px-2.5 rounded-xl bg-[#f6f8f3] border border-[#dce5dc] text-xs font-bold text-[#234b4c]"
+          className="w-full py-1.5 px-2.5 rounded-xl bg-[#f6f8f3] border border-[#748a80] text-xs font-bold text-[#234b4c]"
         />
       </div>
 
       <div>
-        <label className="block text-[10px] font-bold text-[#78908a] uppercase mb-1">
+        <label className="block text-[10px] font-bold text-[#4a6d65] uppercase mb-1">
           Context / local order note (optional)
         </label>
         <input
@@ -175,7 +175,7 @@ export default function FareComparisonPanel({
           placeholder="e.g. extra luggage, waiting time, boarding stage"
           value={localOrderNote}
           onChange={(e) => setLocalOrderNote(e.target.value)}
-          className="w-full py-1.5 px-2.5 rounded-xl bg-[#f6f8f3] border border-[#dce5dc] text-xs text-[#234b4c]"
+          className="w-full py-1.5 px-2.5 rounded-xl bg-[#f6f8f3] border border-[#748a80] text-xs text-[#234b4c]"
         />
       </div>
 
@@ -212,7 +212,7 @@ export default function FareComparisonPanel({
             </p>
 
             <div>
-              <label className="block text-[10px] font-bold text-[#78908a] uppercase mb-1">
+              <label className="block text-[10px] font-bold text-[#4a6d65] uppercase mb-1">
                 Recipient Organisation
               </label>
               <select
@@ -229,7 +229,7 @@ export default function FareComparisonPanel({
                   </option>
                 ))}
               </select>
-              <p className="text-[10.5px] text-[#557b72] mt-1">{activeRecipient.purpose}</p>
+              <p className="text-[10.5px] text-[#4a6d65] mt-1">{activeRecipient.purpose}</p>
             </div>
 
             <div className="space-y-1.5 pt-1">
@@ -295,7 +295,7 @@ export default function FareComparisonPanel({
             </div>
 
             <div>
-              <label className="block text-[10px] font-bold text-[#78908a] uppercase mb-1">
+              <label className="block text-[10px] font-bold text-[#4a6d65] uppercase mb-1">
                 Review &amp; edit full message before copying or opening
               </label>
               <textarea

@@ -296,4 +296,27 @@ test('P0 Compliance — Contacts, Dispute Comparison, and Reference Slip', async
     assert.ok(!appSource.includes('c.name.toLowerCase().includes(f)'), 'Substring corridor matching must be removed');
     assert.ok(!desktopSource.includes('Real-time Alpine Alerts'), 'Misleading live alerts label must be removed');
   });
+
+  await t.test('Tailwind palette and UI meet outdoor WCAG AA contrast and Nastaliq font config', () => {
+    const twConfig = readFileSync(new URL('../tailwind.config.js', import.meta.url), 'utf-8');
+    const css = readFileSync(new URL('../src/index.css', import.meta.url), 'utf-8');
+    const appSource = readFileSync(new URL('../src/App.jsx', import.meta.url), 'utf-8');
+    const desktopSource = readFileSync(new URL('../src/components/DesktopView.jsx', import.meta.url), 'utf-8');
+    const mobileSource = readFileSync(new URL('../src/components/MobileView.jsx', import.meta.url), 'utf-8');
+
+    assert.ok(twConfig.includes('"#a94f27"'), 'terracotta must be #a94f27');
+    assert.ok(twConfig.includes('"#4a6d65"'), 'sage must be #4a6d65');
+    assert.ok(!twConfig.includes('amber:'), 'redundant amber token must be removed');
+    assert.ok(twConfig.includes('borderStrong:'), 'borderStrong token must be defined');
+    assert.ok(twConfig.includes("'Noto Nastaliq Urdu'"), 'urdu font family must be defined');
+    assert.ok(css.includes(':lang(ur)') && css.includes(':lang(ks)'), 'CSS must style ur/ks lang tags');
+    assert.ok(
+      !appSource.includes('#d36b3d') && !desktopSource.includes('#d36b3d') && !mobileSource.includes('#d36b3d'),
+      'Low-contrast #d36b3d must be replaced with #a94f27'
+    );
+    assert.ok(
+      !appSource.includes('#78908a') && !desktopSource.includes('#78908a') && !mobileSource.includes('#78908a'),
+      'Low-contrast #78908a must be replaced with #4a6d65'
+    );
+  });
 });

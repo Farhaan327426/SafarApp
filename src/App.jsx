@@ -165,7 +165,7 @@ const vehicleOptions = [
     badge: "Standard Route",
     isPerSeat: true,
     seatsMultiplier: 18,
-    color: "#557b72",
+    color: "#4a6d65",
     districtFootprint: "Universal High-Frequency Stage across all 20 Districts (5–45 km)",
     operationalZone: VEHICLE_OPERATIONAL_ZONES["mini-bus"].operationalZone,
   },
@@ -207,7 +207,7 @@ const vehicleOptions = [
     badge: "Most Popular",
     isPerSeat: true,
     seatsMultiplier: 5,
-    color: "#d36b3d",
+    color: "#a94f27",
     districtFootprint: "Universal Inter-District & Mountain Pass Lifeline (All 20 Districts)",
     operationalZone: VEHICLE_OPERATIONAL_ZONES["shared-cab"].operationalZone,
   },
@@ -1336,17 +1336,17 @@ export default function App() {
                   <circle cx="12" cy="12" r="2.2" fill="#ffffff" stroke="#f59e0b" strokeWidth="0.8" />
                 </svg>
                 <span className="absolute -top-1 -right-1 flex h-2.5 w-2.5">
-                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#d36b3d] opacity-75"></span>
-                  <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-[#d36b3d]"></span>
+                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#a94f27] opacity-75"></span>
+                  <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-[#a94f27]"></span>
                 </span>
               </div>
               <div>
                 <div className="flex items-center gap-1.5">
                   <span className="text-xl font-extrabold tracking-tight text-[#234b4c]">SAFAR</span>
-                  <span className="px-1.5 py-0.5 text-[10px] font-bold uppercase rounded-md bg-[#eaf0e9] text-[#557b72] border border-[#d8e3d8]">
+                  <span className="px-1.5 py-0.5 text-[10px] font-bold uppercase rounded-md bg-[#eaf0e9] text-[#4a6d65] border border-[#d8e3d8]">
                     J&K
                   </span>
-                  <span className="text-xs text-[#78908a] font-medium hidden md:inline">
+                  <span className="text-xs text-[#4a6d65] font-medium hidden md:inline">
                     — Simple, Transparent J&K Transit Fare Guide
                   </span>
                 </div>
@@ -1377,7 +1377,7 @@ export default function App() {
                   }}
                   className={`flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold transition-all ${active
                     ? "bg-[#234b4c] text-[#f4f6ed] shadow-sm"
-                    : "text-[#557b72] hover:text-[#234b4c] hover:bg-[#dce5dc]/50"
+                    : "text-[#4a6d65] hover:text-[#234b4c] hover:bg-[#dce5dc]/50"
                     }`}
                 >
                   <Icon size={15} />
@@ -1395,7 +1395,7 @@ export default function App() {
                 onClick={() => handleViewportChange("auto")}
                 className={`px-2 py-1 rounded-lg text-[10.5px] font-bold transition ${viewportMode === "auto"
                   ? "bg-[#234b4c] text-[#f4f6ed] shadow-xs"
-                  : "text-[#557b72] hover:text-[#234b4c]"
+                  : "text-[#4a6d65] hover:text-[#234b4c]"
                   }`}
                 title="Automatically adapt to screen width"
               >
@@ -1405,7 +1405,7 @@ export default function App() {
                 onClick={() => handleViewportChange("pc")}
                 className={`flex items-center gap-1 px-2.5 py-1 rounded-lg text-[10.5px] font-bold transition ${viewportMode === "pc"
                   ? "bg-[#234b4c] text-[#f4f6ed] shadow-xs"
-                  : "text-[#557b72] hover:text-[#234b4c]"
+                  : "text-[#4a6d65] hover:text-[#234b4c]"
                   }`}
                 title="Force PC / Desktop Command Center view"
               >
@@ -1416,7 +1416,7 @@ export default function App() {
                 onClick={() => handleViewportChange("mobile")}
                 className={`flex items-center gap-1 px-2.5 py-1 rounded-lg text-[10.5px] font-bold transition ${viewportMode === "mobile"
                   ? "bg-[#234b4c] text-[#f4f6ed] shadow-xs"
-                  : "text-[#557b72] hover:text-[#234b4c]"
+                  : "text-[#4a6d65] hover:text-[#234b4c]"
                   }`}
                 title="Force Mobile App view"
               >
@@ -1437,7 +1437,7 @@ export default function App() {
               className="flex items-center gap-1.5 px-3 py-2 text-xs font-semibold rounded-xl text-[#345657] bg-[#f0f4ee] hover:bg-[#e4ece2] border border-[#dce5dc] transition cursor-pointer shadow-xs"
               title="SAFAR Help, Passenger Information & Verified Contacts"
             >
-              <CircleHelp size={16} className="text-[#d36b3d]" />
+              <CircleHelp size={16} className="text-[#a94f27]" />
               <span className="hidden xs:inline">Help &amp; Contacts</span>
             </button>
           </div>
@@ -1467,7 +1467,7 @@ export default function App() {
               </div>
               <button
                 onClick={() => setMobileNavOpen(false)}
-                className="p-1.5 rounded-lg text-[#78908a] hover:bg-[#eaf0e9]"
+                className="p-1.5 rounded-lg text-[#4a6d65] hover:bg-[#eaf0e9]"
               >
                 <X size={20} />
               </button>
@@ -1495,10 +1495,10 @@ export default function App() {
                       : "text-[#345657] hover:bg-[#eaf0e9]"
                       }`}
                   >
-                    <Icon size={18} className={active ? "text-[#f2bd70]" : "text-[#557b72]"} />
+                    <Icon size={18} className={active ? "text-[#f2bd70]" : "text-[#4a6d65]"} />
                     <div>
                       <p className="text-sm font-bold">{item.label}</p>
-                      <p className={`text-[10px] ${active ? "text-[#dce5dc]" : "text-[#78908a]"}`}>
+                      <p className={`text-[10px] ${active ? "text-[#dce5dc]" : "text-[#4a6d65]"}`}>
                         {item.desc}
                       </p>
                     </div>
@@ -1637,7 +1637,7 @@ export default function App() {
                 <div key={item.route} className="p-4 rounded-2xl bg-[#f8faf6] border border-[#e2eae0] flex justify-between items-center gap-3">
                   <div>
                     <h4 className="font-bold text-sm text-[#234b4c]">{item.route}</h4>
-                    <p className="text-xs text-[#78908a]">{item.meta}</p>
+                    <p className="text-xs text-[#4a6d65]">{item.meta}</p>
                   </div>
                   <div className="flex items-center gap-4">
                     <span className="text-xs font-bold text-amber-800">{item.amount}</span>
@@ -1666,14 +1666,14 @@ export default function App() {
               <h2 className="text-xl font-extrabold text-[#234b4c]">
                 11-Category Tariff Source Reconciliation
               </h2>
-              <p className="text-xs text-[#78908a] mt-1">
+              <p className="text-xs text-[#4a6d65] mt-1">
                 SAFAR displays statutory fares only after the complete notification chain (SRO-341 / S.O. 97 / S.O. 126 PDF &amp; STA/TC schedules) is verified. Categories marked <strong className="text-amber-800">needs_review</strong> fail closed in the calculator.
               </p>
             </div>
             <div className="mt-6 overflow-x-auto">
               <table className="w-full text-left text-xs border-collapse">
                 <thead>
-                  <tr className="border-b border-[#dce5dc] text-[#78908a] uppercase text-[10px]">
+                  <tr className="border-b border-[#dce5dc] text-[#4a6d65] uppercase text-[10px]">
                     <th className="py-3 px-4">Canonical ID &amp; Category</th>
                     <th className="py-3 px-4">Legal Category</th>
                     <th className="py-3 px-4">Service Model &amp; Basis</th>
@@ -1686,17 +1686,17 @@ export default function App() {
                     <tr key={row.categoryId} className="hover:bg-[#f4f8f4]">
                       <td className="py-3.5 px-4">
                         <div className="font-bold text-[#234b4c]">{row.displayName}</div>
-                        <div className="text-[10px] font-mono text-[#78908a]">{row.categoryId}</div>
+                        <div className="text-[10px] font-mono text-[#4a6d65]">{row.categoryId}</div>
                       </td>
                       <td className="py-3.5 px-4 text-[11px]">{row.legalCategory}</td>
                       <td className="py-3.5 px-4 text-[11px]">
                         <div>{row.serviceModel}</div>
-                        <div className="text-[#78908a]">{row.chargeBasis}</div>
+                        <div className="text-[#4a6d65]">{row.chargeBasis}</div>
                       </td>
                       <td className="py-3.5 px-4 text-[11px]">
                         <div>{row.tariffSource}</div>
                         {row.scheduleReference && (
-                          <div className="text-[#78908a]">{row.scheduleReference}</div>
+                          <div className="text-[#4a6d65]">{row.scheduleReference}</div>
                         )}
                       </td>
                       <td className="py-3.5 px-4">
@@ -1720,7 +1720,7 @@ export default function App() {
       </main>
 
       {/* Footer */}
-      <footer className="border-t border-[#dce5dc] bg-[#fbfcf8] mt-12 py-6 px-4 sm:px-6 lg:px-8 text-xs text-[#78908a]">
+      <footer className="border-t border-[#dce5dc] bg-[#fbfcf8] mt-12 py-6 px-4 sm:px-6 lg:px-8 text-xs text-[#4a6d65]">
         <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3">
           <div className="flex items-center gap-2">
             <Compass size={15} className="text-[#234b4c]" />
@@ -1751,14 +1751,14 @@ export default function App() {
                       11 Categories
                     </span>
                   </h3>
-                  <p className="text-xs text-[#557b72] mt-0.5">
+                  <p className="text-xs text-[#4a6d65] mt-0.5">
                     Visual hallmarks, seating limits, luggage guidelines, and official stands across J&K
                   </p>
                 </div>
               </div>
               <button
                 onClick={() => setShowFleetGuide(false)}
-                className="p-2 rounded-xl text-[#78908a] hover:bg-[#e4ece2] hover:text-[#234b4c] transition"
+                className="p-2 rounded-xl text-[#4a6d65] hover:bg-[#e4ece2] hover:text-[#234b4c] transition"
                 aria-label="Close Fleet Guide"
               >
                 <X size={20} />
@@ -1810,34 +1810,34 @@ export default function App() {
                               {v.capacity}
                             </span>
                           </div>
-                          <p className="text-xs font-semibold text-[#78908a] mt-0.5">{v.sublabel}</p>
-                          <p className="text-[11px] italic text-[#557b72] mt-1">"{meta?.tagline}"</p>
+                          <p className="text-xs font-semibold text-[#4a6d65] mt-0.5">{v.sublabel}</p>
+                          <p className="text-[11px] italic text-[#4a6d65] mt-1">"{meta?.tagline}"</p>
                         </div>
 
                         {/* Hallmarks & Recognition Features */}
                         <div className="mt-3 pt-3 border-t border-[#edf3eb] space-y-2 text-xs">
                           <div>
                             <span className="font-bold text-[#234b4c] block text-[11px]">How to Spot on Road:</span>
-                            <p className="text-[11px] text-[#557b72] leading-snug mt-0.5">{meta?.hallmark}</p>
+                            <p className="text-[11px] text-[#4a6d65] leading-snug mt-0.5">{meta?.hallmark}</p>
                           </div>
                           <div>
                             <span className="font-bold text-[#234b4c] block text-[11px]">Designated Stands & Boarding:</span>
-                            <p className="text-[11px] text-[#557b72] leading-snug mt-0.5">{meta?.howToSpot}</p>
+                            <p className="text-[11px] text-[#4a6d65] leading-snug mt-0.5">{meta?.howToSpot}</p>
                           </div>
                           <div>
                             <span className="font-bold text-[#234b4c] block text-[11px]">Baggage Allowance:</span>
-                            <p className="text-[11px] text-[#557b72] leading-snug mt-0.5">{meta?.luggage}</p>
+                            <p className="text-[11px] text-[#4a6d65] leading-snug mt-0.5">{meta?.luggage}</p>
                           </div>
                           <div>
                             <span className="font-bold text-[#234b4c] block text-[11px]">Ideal Route Corridors:</span>
-                            <p className="text-[11px] text-[#557b72] leading-snug mt-0.5">{meta?.idealFor}</p>
+                            <p className="text-[11px] text-[#4a6d65] leading-snug mt-0.5">{meta?.idealFor}</p>
                           </div>
                         </div>
                       </div>
 
                       {/* Select Action */}
                       <div className="mt-4 pt-3 border-t border-[#edf3eb] flex items-center justify-between">
-                        <span className="text-[11px] font-semibold text-[#78908a]">
+                        <span className="text-[11px] font-semibold text-[#4a6d65]">
                           {v.isPerSeat ? "Per Seat Shared" : "Full Vehicle Hire"}
                         </span>
                         <button
@@ -1868,7 +1868,7 @@ export default function App() {
             </div>
 
             {/* Modal Footer */}
-            <div className="p-4 border-t border-[#e2eae0] bg-[#f9faf7] flex items-center justify-between text-xs text-[#78908a]">
+            <div className="p-4 border-t border-[#e2eae0] bg-[#f9faf7] flex items-center justify-between text-xs text-[#4a6d65]">
               <span>Source status: {syncState?.activeScheduleId || "Verification pending"}</span>
               <button
                 onClick={() => setShowFleetGuide(false)}
@@ -1887,7 +1887,7 @@ export default function App() {
           <div className="bg-[#fbfcf8] border border-[#dce5dc] rounded-3xl p-6 sm:p-8 max-w-lg w-full shadow-2xl relative">
             <button
               onClick={() => setShowHelpModal(false)}
-              className="absolute top-5 right-5 p-1.5 rounded-xl text-[#78908a] hover:bg-[#eaf0e9]"
+              className="absolute top-5 right-5 p-1.5 rounded-xl text-[#4a6d65] hover:bg-[#eaf0e9]"
             >
               <X size={20} />
             </button>
@@ -1898,7 +1898,7 @@ export default function App() {
               </div>
               <div>
                 <h3 className="font-bold text-lg text-[#234b4c]">SAFAR Help &amp; Verified Directory</h3>
-                <p className="text-xs text-[#78908a]">How SAFAR works &amp; source-verified contacts</p>
+                <p className="text-xs text-[#4a6d65]">How SAFAR works &amp; source-verified contacts</p>
               </div>
             </div>
 
@@ -1909,7 +1909,7 @@ export default function App() {
                 </span>
                 <div>
                   <h4 className="font-bold text-[#234b4c]">Pick Your Route &amp; Terrain</h4>
-                  <p className="text-[#78908a] mt-0.5">
+                  <p className="text-[#4a6d65] mt-0.5">
                     Enter your start point and destination or click any quick corridor pill (like Srinagar → Gulmarg).
                   </p>
                 </div>
@@ -1921,7 +1921,7 @@ export default function App() {
                 </span>
                 <div>
                   <h4 className="font-bold text-[#234b4c]">Select Vehicle (11 Canonical Categories)</h4>
-                  <p className="text-[#78908a] mt-0.5">
+                  <p className="text-[#4a6d65] mt-0.5">
                     Choose from E-Rickshaws, E-Autos, Petrol Autos, Tata Magic, Vikram Tempo, Matadors, Big Buses, Shared Cabs, Tempo Travelers, or Contract Taxis.
                   </p>
                 </div>
@@ -1933,7 +1933,7 @@ export default function App() {
                 </span>
                 <div>
                   <h4 className="font-bold text-[#234b4c]">Check Applicable Benchmark</h4>
-                  <p className="text-[#78908a] mt-0.5">
+                  <p className="text-[#4a6d65] mt-0.5">
                     SAFAR displays sourced statutory benchmarks only when verified; unverified categories fail closed and show &ldquo;We cannot verify this fare yet&rdquo;.
                   </p>
                 </div>
@@ -1952,9 +1952,9 @@ export default function App() {
                       {group.entries.map((c) => (
                         <div key={c.id} className="p-2 rounded-xl bg-white border border-[#c3d8c6] text-[10.5px] space-y-0.5">
                           <div className="font-bold text-[#234b4c]">{c.label}</div>
-                          <div className="text-[#557b72]">{c.purpose}</div>
-                          <div className="text-[#78908a]">Scope: {c.scopeLimitation}</div>
-                          <div className="text-[9.5px] text-[#557b72]">
+                          <div className="text-[#4a6d65]">{c.purpose}</div>
+                          <div className="text-[#4a6d65]">Scope: {c.scopeLimitation}</div>
+                          <div className="text-[9.5px] text-[#4a6d65]">
                             Verified {c.lastVerifiedAt} •{" "}
                             <a href={c.sourceUrl} target="_blank" rel="noopener noreferrer" className="underline">
                               Official source

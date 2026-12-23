@@ -14,7 +14,7 @@ export const VEHICLE_VISUAL_META = {
     luggage: "Heavy Rooftop Luggage (2-3 large bags/suitcases strapped on carrier)",
     idealFor: "Mountain Passes, Alpine Corridors & Inter-District Routes (All 20 Districts)",
     tagline: "The lifeline of J&K mountain highways",
-    accentColor: "#d36b3d",
+    accentColor: "#a94f27",
     bgGradient: "from-amber-500/10 via-orange-500/5 to-transparent",
   },
   "mini-bus": {
