@@ -763,7 +763,7 @@ export default function DesktopView({
             from={from}
             to={to}
             hasRoute={hasRoute}
-            routeStageVerified={Boolean(matchedCorridor?.verified)}
+            routeStageVerified={Boolean(matchedCorridor?.verified) && Number(distance) === matchedCorridor.roadNetworkDistance}
             fareParts={fareParts}
             displayFare={displayFare}
             showToast={showToast}

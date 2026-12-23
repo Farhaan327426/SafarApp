@@ -75,8 +75,6 @@ const vehicleOptions = [
     detail: "Local feeder category — tariff verification pending S.O. 126 PDF",
     icon: Zap,
     calcType: "e-rickshaw",
-    base: 15,
-    perKm: 15.0,
     capacity: "Up to 4 Persons",
     badge: "Local Hop",
     isPerSeat: false,
@@ -96,8 +94,6 @@ const vehicleOptions = [
     detail: "Metered EV category — tariff verification pending S.O. 126 PDF",
     icon: Zap,
     calcType: "e-auto",
-    base: 25,
-    perKm: 20.0,
     capacity: "Up to 3 Persons",
     badge: "Metered EV",
     isPerSeat: false,
@@ -117,8 +113,6 @@ const vehicleOptions = [
     detail: "Feeder van category — tariff verification pending S.O. 126 PDF",
     icon: CarFront,
     calcType: "stage-slab",
-    base: 9,
-    perKm: 1.4,
     capacity: "6 to 8 Seats",
     badge: "Fixed Stage",
     isPerSeat: true,
@@ -138,8 +132,6 @@ const vehicleOptions = [
     detail: "Jammu urban stage category — tariff verification pending S.O. 126 PDF",
     icon: CarFront,
     calcType: "urban-stage",
-    base: 8,
-    perKm: 1.5,
     capacity: "6 to 8 Seats",
     badge: "Jammu Slabs",
     isPerSeat: true,
@@ -159,8 +151,6 @@ const vehicleOptions = [
     detail: "Urban & suburban stage carriage — tariff verification pending",
     icon: BusFront,
     calcType: "stage-carriage",
-    base: 10,
-    perKm: 1.64,
     capacity: "18-24 Seats",
     badge: "Standard Route",
     isPerSeat: true,
@@ -180,8 +170,6 @@ const vehicleOptions = [
     detail: "Inter-district stage bus — tariff verification pending",
     icon: BusFront,
     calcType: "stage-carriage-big",
-    base: 10,
-    perKm: 1.4,
     capacity: "32+ Seats",
     badge: "Trunk Route",
     isPerSeat: true,
@@ -201,8 +189,6 @@ const vehicleOptions = [
     detail: "Inter-district shared cab — tariff verification pending S.O. 126 PDF",
     icon: CarFront,
     calcType: "standard",
-    base: 35,
-    perKm: 5.2,
     capacity: "5 to 7 Seats",
     badge: "Most Popular",
     isPerSeat: true,
@@ -222,9 +208,6 @@ const vehicleOptions = [
     detail: "Group tourist maxi-cab — tariff verification pending",
     icon: BusFront,
     calcType: "tourist-group",
-    base: 0,
-    perKm: 2.25,
-    contractPerKm: 29.0,
     capacity: "14 Passengers",
     badge: "Group Traveler",
     isPerSeat: true,
@@ -244,8 +227,6 @@ const vehicleOptions = [
     detail: "Standard 3-wheeler auto — tariff verification pending",
     icon: CarFront,
     calcType: "metered-auto",
-    base: 45,
-    perKm: 7.4,
     capacity: "Up to 3 Persons",
     badge: "Metered Auto",
     isPerSeat: false,
@@ -265,8 +246,6 @@ const vehicleOptions = [
     detail: "Base-model contract carriage — tariff verification pending",
     icon: CarFront,
     calcType: "standard",
-    base: 120,
-    perKm: 18,
     capacity: "Entire Vehicle (4+1)",
     badge: "Private Cab",
     isPerSeat: false,
@@ -286,8 +265,6 @@ const vehicleOptions = [
     detail: "Premium tourist maxi-cab — tariff verification pending",
     icon: CarFront,
     calcType: "standard",
-    base: 155,
-    perKm: 24,
     capacity: "Entire Vehicle (6+1 / 7+1)",
     badge: "Tourist SUV",
     isPerSeat: false,
@@ -666,125 +643,19 @@ const routePresets = [
   },
 ];
 
-// 3. J&K Geographic Location Coordinates Matrix (All 75+ Hubs across 22 RTO Districts)
-const locationCoordinates = {
-  "Srinagar": { lat: 34.0837, lng: 74.7973, region: "kashmir-plain", highway: "NH-44 / NH-1" },
-  "Lal Chowk": { lat: 34.0722, lng: 74.8105, region: "kashmir-plain", highway: "Residency / MA Road" },
-  "Lal Chowk (Srinagar)": { lat: 34.0722, lng: 74.8105, region: "kashmir-plain", highway: "Residency Road" },
-  "Srinagar Airport": { lat: 33.9871, lng: 74.7744, region: "kashmir-plain", highway: "Airport Road / Hyderpora" },
-  "Dal Lake (Dalgate)": { lat: 34.0886, lng: 74.8354, region: "kashmir-plain", highway: "Boulevard Road" },
-  "Hazratbal": { lat: 34.1258, lng: 74.8432, region: "kashmir-plain", highway: "Foreshore / Nigeen Road" },
-  "Batamaloo": { lat: 34.0772, lng: 74.7891, region: "kashmir-plain", highway: "Bypass Express Corridor" },
-  "Parimpora": { lat: 34.0921, lng: 74.7562, region: "kashmir-plain", highway: "NH-1 Bypass" },
-  "Pantha Chowk": { lat: 34.0322, lng: 74.8722, region: "kashmir-plain", highway: "NH-44 South Portal" },
-  "Soura": { lat: 34.1352, lng: 74.8021, region: "kashmir-plain", highway: "SKIMS Corridor" },
-  "Nowhatta": { lat: 34.0961, lng: 74.8152, region: "kashmir-plain", highway: "Old City Road" },
-  "Gulmarg": { lat: 34.0484, lng: 74.3805, region: "kashmir-hill", highway: "Tangmarg-Gulmarg Road" },
-  "Tangmarg": { lat: 34.0592, lng: 74.4253, region: "kashmir-hill", highway: "Narbal-Tangmarg Road" },
-  "Pahalgam": { lat: 34.0161, lng: 75.3150, region: "kashmir-hill", highway: "KP Road / Lidder Valley" },
-  "Sonmarg": { lat: 34.3098, lng: 75.2952, region: "kashmir-hill", highway: "NH-1 (Srinagar-Leh)" },
-  "Doodhpathri": { lat: 33.8647, lng: 74.6542, region: "kashmir-hill", highway: "Khansahib Meadow Road" },
-  "Yusmarg": { lat: 33.8312, lng: 74.6644, region: "kashmir-hill", highway: "Charar-e-Sharief Road" },
-  "Aharbal": { lat: 33.6477, lng: 74.7871, region: "kashmir-hill", highway: "Shopian-Aharbal Road" },
-  "Gurez Valley": { lat: 34.6369, lng: 74.8398, region: "kashmir-hill", highway: "Razdan Pass Road" },
-  "Sinthan Top": { lat: 33.5786, lng: 75.5028, region: "kashmir-hill", highway: "NH-244 Sinthan Pass" },
-  "Kokernag": { lat: 33.5852, lng: 75.3082, region: "kashmir-plain", highway: "Anantnag-Kokernag Road" },
-  "Verinag": { lat: 33.5358, lng: 75.2471, region: "kashmir-plain", highway: "Qazigund-Verinag Road" },
-  "Daksum": { lat: 33.6125, lng: 75.4382, region: "kashmir-hill", highway: "Kokernag-Kishtwar Highway" },
-  "Anantnag": { lat: 33.7311, lng: 75.1522, region: "kashmir-plain", highway: "NH-44 Expressway" },
-  "Bijbehara": { lat: 33.7942, lng: 75.1012, region: "kashmir-plain", highway: "NH-44 Expressway" },
-  "Awantipora": { lat: 33.9247, lng: 75.0167, region: "kashmir-plain", highway: "NH-44 Expressway" },
-  "Pampore": { lat: 34.0194, lng: 74.9292, region: "kashmir-plain", highway: "NH-44 Expressway" },
-  "Pulwama": { lat: 33.8719, lng: 74.8961, region: "kashmir-plain", highway: "Circular Road / NH-44" },
-  "Tral": { lat: 33.9312, lng: 75.1124, region: "kashmir-plain", highway: "Awantipora-Tral Road" },
-  "Shopian": { lat: 33.7214, lng: 74.8322, region: "kashmir-plain", highway: "Pulwama-Shopian Highway" },
-  "Kulgam": { lat: 33.6452, lng: 75.0214, region: "kashmir-plain", highway: "Kulgam-Anantnag Road" },
-  "Qazigund": { lat: 33.5936, lng: 75.1639, region: "kashmir-plain", highway: "NH-44 Gateway Portal" },
-  "Budgam": { lat: 34.0152, lng: 74.7214, region: "kashmir-plain", highway: "Srinagar-Budgam Road" },
-  "Chadoora": { lat: 33.9512, lng: 74.7924, region: "kashmir-plain", highway: "Chadoora Highway" },
-  "Magam": { lat: 34.0812, lng: 74.5824, region: "kashmir-plain", highway: "Gulmarg Road" },
-  "Beerwah": { lat: 34.0182, lng: 74.5931, region: "kashmir-plain", highway: "Magam-Beerwah Road" },
-  "Khansahib": { lat: 33.9341, lng: 74.6582, region: "kashmir-hill", highway: "Budgam-Khansahib Road" },
-  "Ganderbal": { lat: 34.2162, lng: 74.7812, region: "kashmir-plain", highway: "Nagbal-Ganderbal Highway" },
-  "Kangan": { lat: 34.2642, lng: 74.9012, region: "kashmir-hill", highway: "NH-1 Sonmarg Corridor" },
-  "Baramulla": { lat: 34.1982, lng: 74.3639, region: "kashmir-plain", highway: "NH-1 Valley Highway" },
-  "Sopore": { lat: 34.2982, lng: 74.4712, region: "kashmir-plain", highway: "Sangrama-Sopore Road" },
-  "Pattan": { lat: 34.1612, lng: 74.5512, region: "kashmir-plain", highway: "NH-1 Expressway" },
-  "Uri": { lat: 34.0842, lng: 74.0412, region: "kashmir-hill", highway: "NH-1 LOC Border Highway" },
-  "Bandipora": { lat: 34.4212, lng: 74.6412, region: "kashmir-plain", highway: "Bandipora-Srinagar Road" },
-  "Kupwara": { lat: 34.5262, lng: 74.2542, region: "kashmir-plain", highway: "Sopore-Kupwara Highway" },
-  "Handwara": { lat: 34.4012, lng: 74.2812, region: "kashmir-plain", highway: "Kupwara Highway" },
-  "Langate": { lat: 34.3612, lng: 74.3212, region: "kashmir-plain", highway: "NH-701A Corridor" },
-  "Karnah": { lat: 34.3912, lng: 73.8512, region: "kashmir-hill", highway: "Nastachun / Sadhna Pass" },
-  "Jammu": { lat: 32.7266, lng: 74.8570, region: "jammu-plain", highway: "NH-44 Main Terminal" },
-  "Jammu Tawi Station": { lat: 32.7052, lng: 74.8761, region: "jammu-plain", highway: "Railway Corridor" },
-  "Jammu Bus Stand": { lat: 32.7282, lng: 74.8621, region: "jammu-plain", highway: "General Bus Stand" },
-  "Gandhi Nagar (Jammu)": { lat: 32.7082, lng: 74.8612, region: "jammu-plain", highway: "University Road" },
-  "Janipur (Jammu)": { lat: 32.7512, lng: 74.8412, region: "jammu-plain", highway: "Bantalab Corridor" },
-  "Janipur": { lat: 32.7512, lng: 74.8412, region: "jammu-plain", highway: "Janipur Main Road" },
-  "Narwal (Jammu)": { lat: 32.6952, lng: 74.8912, region: "jammu-plain", highway: "NH-44 Bypass" },
-  "Katra": { lat: 32.9912, lng: 74.9312, region: "jammu-hill", highway: "NH-144 Katra Highway" },
-  "Katra Railway Station": { lat: 32.9852, lng: 74.9252, region: "jammu-hill", highway: "Shri Mata Vaishno Devi Terminal" },
-  "Banganga (Katra)": { lat: 33.0012, lng: 74.9452, region: "jammu-hill", highway: "Vaishno Devi Base Road" },
-  "Reasi": { lat: 33.0812, lng: 74.8312, region: "jammu-hill", highway: "Katra-Reasi Highway" },
-  "Udhampur": { lat: 32.9262, lng: 75.1412, region: "jammu-hill", highway: "NH-44 4-Lane Highway" },
-  "Patnitop": { lat: 33.1212, lng: 75.3282, region: "jammu-hill", highway: "NH-44 / Chenani-Nashri" },
-  "Sanasar": { lat: 33.1512, lng: 75.2812, region: "jammu-hill", highway: "Patnitop-Sanasar Road" },
-  "Chenani": { lat: 33.0312, lng: 75.2812, region: "jammu-hill", highway: "Dr. Syama Prasad Tunnel Rd" },
-  "Batote": { lat: 33.1612, lng: 75.3182, region: "jammu-hill", highway: "NH-244 / NH-44 Junction" },
-  "Banihal": { lat: 33.4912, lng: 75.2012, region: "jammu-hill", highway: "Navyug Tunnel / NH-44" },
-  "Ramban": { lat: 33.2412, lng: 75.1912, region: "jammu-hill", highway: "NH-44 Chenab Corridor" },
-  "Doda": { lat: 33.1452, lng: 75.5452, region: "jammu-hill", highway: "NH-244 Chenab Highway" },
-  "Bhaderwah": { lat: 32.9812, lng: 75.7112, region: "jammu-hill", highway: "Doda-Bhaderwah Road" },
-  "Kishtwar": { lat: 33.3152, lng: 75.7682, region: "jammu-hill", highway: "NH-244 Kishtwar Highway" },
-  "Rajouri": { lat: 33.3812, lng: 74.3112, region: "jammu-hill", highway: "NH-144A Jammu-Poonch" },
-  "Poonch": { lat: 33.7652, lng: 74.0952, region: "jammu-hill", highway: "NH-144A Border Highway" },
-  "Surankote": { lat: 33.6412, lng: 74.2612, region: "jammu-hill", highway: "Mughal Road / NH-144A" },
-  "Mendhar": { lat: 33.6112, lng: 74.1312, region: "jammu-hill", highway: "BG-Mendhar Road" },
-  "Bafliaz (Mughal Road)": { lat: 33.6012, lng: 74.3512, region: "jammu-hill", highway: "Historic Mughal Highway" },
-  "Akhnoor": { lat: 32.8982, lng: 74.7412, region: "jammu-plain", highway: "NH-144A Chenab Bridge Rd" },
-  "Sunderbani": { lat: 33.0412, lng: 74.4912, region: "jammu-hill", highway: "NH-144A Highway" },
-  "Samba": { lat: 32.5612, lng: 75.1182, region: "jammu-plain", highway: "NH-44 Jammu-Pathankot" },
-  "Kathua": { lat: 32.3712, lng: 75.5182, region: "jammu-plain", highway: "NH-44 Gateway Highway" },
-  "Hiranagar": { lat: 32.4512, lng: 75.2712, region: "jammu-plain", highway: "NH-44 Expressway" },
-  "R.S. Pura": { lat: 32.6112, lng: 74.7312, region: "jammu-plain", highway: "Suchetgarh Border Road" },
-  "Mansar Lake": { lat: 32.6982, lng: 75.1482, region: "jammu-plain", highway: "Samba-Mansar Road" }
-};
-
-// Helper to find location coordinates with exact/prefix/longest match
-function findLocationCoord(query) {
-  if (!query) return null;
-  const q = query.trim().toLowerCase();
-  if (locationCoordinates[query]) return { ...locationCoordinates[query], name: query };
-
-  // Exact match case-insensitive
-  for (const [name, coord] of Object.entries(locationCoordinates)) {
-    if (name.toLowerCase() === q) return { ...coord, name };
-  }
-
-  // Best match (longest matching key)
-  const matches = Object.entries(locationCoordinates)
-    .filter(([name]) => {
-      const n = name.toLowerCase();
-      return q.includes(n) || n.includes(q);
-    })
-    .sort((a, b) => b[0].length - a[0].length);
-
-  return matches.length > 0 ? { ...matches[0][1], name: matches[0][0] } : null;
-}
-
 // Road Distance & Terrain Resolution Engine
 function resolveRouteInfo(loc1, loc2, userRegionOverride = null) {
   const s1 = (loc1 || "").trim();
   const s2 = (loc2 || "").trim();
   if (!s1 || !s2) {
     return {
-      distance: 10,
-      duration: "20m",
-      terrain: "Local Corridor",
-      region: "kashmir-plain",
-      highway: "Local Transit Route",
+      distance: null,
+      duration: "Not available",
+      terrain: "Select route",
+      region: "",
+      highway: "Select origin and destination",
       isPreset: false,
+      routeVerified: false,
       routeProfile: null,
     };
   }
@@ -826,20 +697,6 @@ function resolveRouteInfo(loc1, loc2, userRegionOverride = null) {
     };
   }
 
-  if (s1.toLowerCase() === s2.toLowerCase()) {
-    const tariffTerrain = profile?.region === "jammu" ? "jammu-plain" : "kashmir-plain";
-    return {
-      distance: 3,
-      duration: "8m",
-      terrain: "Local City Hop",
-      region: tariffTerrain,
-      tariffTerrain,
-      highway: "Local Street / Link Road",
-      isPreset: false,
-      routeProfile: profile,
-    };
-  }
-
   if (presetMatch) {
     const tariffTerrain = presetMatch.region || (profile?.region === "jammu" ? "jammu-plain" : "kashmir-plain");
     return {
@@ -855,58 +712,12 @@ function resolveRouteInfo(loc1, loc2, userRegionOverride = null) {
     };
   }
 
-  // Lookup coordinate table with smart matcher
-  const c1 = findLocationCoord(s1);
-  const c2 = findLocationCoord(s2);
-
-  if (c1 && c2) {
-    const R = 6371; // Earth radius in KM
-    const dLat = ((c2.lat - c1.lat) * Math.PI) / 180;
-    const dLng = ((c2.lng - c1.lng) * Math.PI) / 180;
-    const a =
-      Math.sin(dLat / 2) * Math.sin(dLat / 2) +
-      Math.cos((c1.lat * Math.PI) / 180) *
-      Math.cos((c2.lat * Math.PI) / 180) *
-      Math.sin(dLng / 2) *
-      Math.sin(dLng / 2);
-    const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
-    const aerialKm = R * c;
-
-    const isHilly = (c1.region && c1.region.includes("hill")) || (c2.region && c2.region.includes("hill"));
-    const roadFactor = isHilly ? 1.55 : 1.35;
-    const roadDistance = Math.max(3, Math.round(aerialKm * roadFactor));
-
-    const region =
-      (c1.region && c1.region.includes("jammu")) || (c2.region && c2.region.includes("jammu"))
-        ? isHilly
-          ? "jammu-hill"
-          : "jammu-plain"
-        : isHilly
-          ? "kashmir-hill"
-          : "kashmir-plain";
-
-    const hours = roadDistance / (isHilly ? 32 : 45);
-    const h = Math.floor(hours);
-    const m = Math.round((hours - h) * 60);
-    const duration = h > 0 ? `${h}h ${m}m` : `${Math.max(10, m)}m`;
-
-    return {
-      distance: roadDistance,
-      duration,
-      terrain: isHilly ? "Mountain Highway Corridor" : "Plains Commercial Corridor",
-      region,
-      highway: `${c1.highway || "NH-44"} → ${c2.highway || "State Highway"}`,
-      isPreset: false,
-      routeProfile: profile,
-    };
-  }
-
-  // Unknown location pair: do not invent a pseudo-hash distance
+  // Unknown location pair: do not invent a straight-line, same-place, or pseudo-hash distance
   return {
     distance: null,
     duration: "Not available",
     terrain: "Unresolved corridor",
-    region: profile?.region === "jammu" ? "jammu-plain" : "kashmir-plain",
+    region: "",
     highway: "Enter road distance manually",
     isPreset: false,
     routeVerified: false,
@@ -1076,6 +887,12 @@ export default function App() {
     return info;
   };
 
+  const loadRoute = (nextFrom, nextTo) => {
+    setFrom(nextFrom);
+    setTo(nextTo);
+    syncRouteDistance(nextFrom, nextTo);
+  };
+
   const syncState = useTariffSync();
   const tariffEntry = syncState.tariffs?.[chosenVehicle?.key || chosenVehicle?.id] || null;
   const verifiedTariffCount = countVerifiedTariffs(syncState.tariffs);
@@ -1106,7 +923,9 @@ export default function App() {
     to,
     eligibleVehicles,
     tariffEntry,
-    routeVerified: Boolean(matchedCorridor?.verified),
+    routeVerified:
+      Boolean(matchedCorridor?.verified) &&
+      Number(distance) === matchedCorridor.roadNetworkDistance,
     enabled: Boolean(hasRoute && chosenVehicle && syncState.dataFreshness !== 'NO_DATA')
   });
 
@@ -1121,7 +940,9 @@ export default function App() {
       to,
       eligibleVehicles,
       tariffEntry: targetEntry,
-      routeVerified: Boolean(matchedCorridor?.verified),
+      routeVerified:
+        Boolean(matchedCorridor?.verified) &&
+        Number(distance) === matchedCorridor.roadNetworkDistance,
       enabled: Boolean(hasRoute && syncState.dataFreshness !== 'NO_DATA'),
       priceMode
     });
@@ -1240,13 +1061,9 @@ export default function App() {
     showToast(`Swapped: ${oldTo} ⇄ ${oldFrom}`);
   };
 
-  const handleSelectPreset = (preset) => {
-    setUserRegionOverride(null);
-    setFrom(preset.from);
-    setTo(preset.to);
-    setDistance(String(preset.distance));
-    if (preset.region) setTerrainRegion(preset.region);
-    showToast(`Loaded ${preset.from} → ${preset.to} (${preset.distance} km)`);
+  const handleSelectPreset = ({ from, to }) => {
+    loadRoute(from, to);
+    showToast(`Loaded ${from} → ${to}`);
   };
 
   const handleFromChange = (val) => {
@@ -1606,6 +1423,7 @@ export default function App() {
                 contextAlerts={contextAlerts}
                 fareParts={fareParts}
                 displayFare={displayFare}
+                fareState={fareState}
                 priceMode={priceMode}
                 setPriceMode={setPriceMode}
                 handleShare={handleShare}
@@ -1643,9 +1461,7 @@ export default function App() {
                     <span className="text-xs font-bold text-amber-800">{item.amount}</span>
                     <button
                       onClick={() => {
-                        setFrom(item.from);
-                        setTo(item.to);
-                        setDistance(String(item.distance));
+                        loadRoute(item.from, item.to);
                         setVehicle(item.vehicleKey);
                         setActiveNav("Fare calculator");
                       }}
@@ -1701,11 +1517,10 @@ export default function App() {
                       </td>
                       <td className="py-3.5 px-4">
                         <span
-                          className={`px-2 py-0.5 rounded-full text-[10px] font-bold uppercase ${
-                            row.publicStatus === "verified"
+                          className={`px-2 py-0.5 rounded-full text-[10px] font-bold uppercase ${row.publicStatus === "verified"
                               ? "bg-emerald-50 text-emerald-800 border border-emerald-200"
                               : "bg-amber-50 text-amber-800 border border-amber-200"
-                          }`}
+                            }`}
                         >
                           {row.publicStatus}
                         </span>

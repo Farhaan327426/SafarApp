@@ -319,4 +319,17 @@ test('P0 Compliance — Contacts, Dispute Comparison, and Reference Slip', async
       'Low-contrast #78908a must be replaced with #4a6d65'
     );
   });
+
+  await t.test('App.jsx removes invented distances, dead coordinate table, and unused vehicle rates', () => {
+    const appSource = readFileSync(new URL('../src/App.jsx', import.meta.url), 'utf-8');
+    assert.ok(!appSource.includes('findLocationCoord'), 'findLocationCoord substring matcher must be removed');
+    assert.ok(!appSource.includes('locationCoordinates'), 'locationCoordinates straight-line table must be removed');
+    assert.ok(!appSource.includes('const aerialKm'), 'Straight-line distance estimate must be removed');
+    assert.ok(!appSource.includes('s1.toLowerCase() === s2.toLowerCase()'), '3 km same-place default must be removed');
+    assert.ok(appSource.includes('const loadRoute ='), 'loadRoute helper must be used for presets and samples');
+    assert.ok(appSource.includes('Number(distance) === matchedCorridor.roadNetworkDistance'), 'Edited distances must not remain verified');
+    assert.ok(appSource.includes('fareState={fareState}'), 'MobileView must receive fareState');
+    assert.ok(!/\n\s*base:\s*\d+/.test(appSource), 'Unused hardcoded base fares must be removed from vehicleOptions');
+    assert.ok(!/\n\s*perKm:\s*[\d.]+/.test(appSource), 'Unused hardcoded perKm rates must be removed from vehicleOptions');
+  });
 });

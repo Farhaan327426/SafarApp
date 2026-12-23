@@ -69,6 +69,7 @@ export default function MobileView({
   contextAlerts,
   fareParts,
   displayFare,
+  fareState,
   priceMode,
   setPriceMode,
   handleShare,
@@ -529,7 +530,7 @@ export default function MobileView({
           from={from}
           to={to}
           hasRoute={hasRoute}
-          routeStageVerified={Boolean(matchedCorridor?.verified)}
+          routeStageVerified={Boolean(matchedCorridor?.verified) && Number(distance) === matchedCorridor.roadNetworkDistance}
           fareParts={fareParts}
           displayFare={displayFare}
           compact={true}
