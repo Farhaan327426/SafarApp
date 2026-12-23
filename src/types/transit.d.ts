@@ -92,6 +92,8 @@ export type TariffEntry = FareCalculation & {
   verifiedBy: string | null;
   verifiedAt: string | null;
   sourceFileHash: string | null;
+  revocationReason?: string | null;
+  revokedAt?: string | null;
   notes?: string;
   derivation: TariffDerivation;
   provenance?: TariffEntryProvenance;
