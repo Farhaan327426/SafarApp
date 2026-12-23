@@ -1,5 +1,5 @@
 import React from "react";
-import { ArrowDownUp, QrCode, Share2 } from "lucide-react";
+import { ArrowDownUp } from "lucide-react";
 import FareComparisonPanel from "./FareComparisonPanel.jsx";
 import VehicleIllustration from "./VehicleIllustration.jsx";
 
@@ -231,26 +231,6 @@ export default function FareScreen({
               />
               Price for the whole vehicle
             </label>
-          )}
-          {hasRoute && (
-            <div className="mt-4 flex gap-2">
-              <button
-                type="button"
-                onClick={handleShare}
-                className={`${button} flex flex-1 items-center justify-center gap-2 bg-white text-safar-darker`}
-              >
-                <Share2 size={16} aria-hidden="true" /> Share
-              </button>
-              {fareParts?.isViable && (
-                <button
-                  type="button"
-                  onClick={() => setShowConductorSlip(true)}
-                  className={`${button} flex flex-1 items-center justify-center gap-2 border border-white`}
-                >
-                  <QrCode size={16} aria-hidden="true" /> Slip
-                </button>
-              )}
-            </div>
           )}
         </section>
 
