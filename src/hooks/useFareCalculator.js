@@ -6,7 +6,7 @@
  * strictly return displayFare: null with explicit typed FareState.
  */
 
-import React, { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { getVehicleRouteViability, resolveRouteProfile } from '../data/transitZones.js';
 import { calculateStatutoryFare } from '../services/fareEngine.js';
 import { verifyTariffEntry } from '../services/tariffValidator.js';
@@ -14,12 +14,11 @@ import { verifyTariffEntry } from '../services/tariffValidator.js';
 /**
  * Formats charge basis into plain passenger-facing text.
  * @param {string | undefined} chargeBasis
- * @param {boolean | undefined} isPerSeat
  * @param {string} priceMode
  * @returns {string}
  */
-function resolveBasisLabel(chargeBasis, isPerSeat, priceMode) {
-  if (chargeBasis === 'whole_vehicle' || (!isPerSeat && chargeBasis !== 'first_km_plus_subsequent')) {
+function resolveBasisLabel(chargeBasis, priceMode) {
+  if (chargeBasis === 'whole_vehicle') {
     return 'Whole-vehicle hire';
   }
   if (chargeBasis === 'first_km_plus_subsequent') {
@@ -35,7 +34,7 @@ function resolveBasisLabel(chargeBasis, isPerSeat, priceMode) {
  * Resolves route division geography for scope verification.
  * @param {string} from
  * @param {string} to
- * @param {string} terrainRegion
+ * @param {string | null | undefined} terrainRegion
  * @returns {string | undefined}
  */
 function resolveRouteGeography(from, to, terrainRegion) {
@@ -59,7 +58,7 @@ function resolveRouteGeography(from, to, terrainRegion) {
  * @param {Object} params
  * @param {any} [params.vehicle]
  * @param {number|string} [params.distance]
- * @param {string} [params.terrainRegion]
+ * @param {string | null} [params.terrainRegion]
  * @param {string} [params.from]
  * @param {string} [params.to]
  * @param {any[] | null} [params.eligibleVehicles]
@@ -73,7 +72,7 @@ function resolveRouteGeography(from, to, terrainRegion) {
 export function calculateFareQuote({
   vehicle,
   distance,
-  terrainRegion = 'kashmir-plain',
+  terrainRegion = null,
   from = '',
   to = '',
   eligibleVehicles = null,
@@ -233,7 +232,8 @@ export function calculateFareQuote({
     };
   }
 
-  const isWholeVehicle = tariffEntry.chargeBasis === 'whole_vehicle' || !vehicle.isPerSeat;
+  // Derive pricing basis strictly from the verified tariff entry (never vehicle registry flags)
+  const isWholeVehicle = tariffEntry.chargeBasis === 'whole_vehicle';
   const fullCabCost = isWholeVehicle
     ? statutoryTotal
     : statutoryTotal * (vehicle.seatsMultiplier || vehicle.capacity || 1);
@@ -250,7 +250,7 @@ export function calculateFareQuote({
   const perKmRate =
     tAny.perKm ||
     tAny.subsequentKm ||
-    (tAny.ratesByTerrain ? tAny.ratesByTerrain[terrainRegion] || 0 : 0);
+    (tAny.ratesByTerrain && terrainRegion ? tAny.ratesByTerrain[terrainRegion] || 0 : 0);
 
   return {
     fareState: 'FARE_AVAILABLE',
@@ -269,7 +269,7 @@ export function calculateFareQuote({
       fullCabCost,
       formulaDesc: `${tariffEntry.notificationNumber} (${tariffEntry.calculationType})`,
       perKmRate,
-      chargeBasisLabel: resolveBasisLabel(tariffEntry.chargeBasis, vehicle.isPerSeat, priceMode),
+      chargeBasisLabel: resolveBasisLabel(tariffEntry.chargeBasis, priceMode),
       provenance: {
         notificationNumber: tariffEntry.notificationNumber,
         notificationDate: tariffEntry.notificationDate,
@@ -293,36 +293,37 @@ export function calculateFareQuote({
  * @param {Object} params
  * @param {any} params.vehicle - Active vehicle object
  * @param {number|string} params.distance - Distance in kilometers
- * @param {string} [params.terrainRegion='kashmir-plain'] - Region string
+ * @param {string | null} [params.terrainRegion=null] - Explicit region string
  * @param {string} [params.from=''] - Origin location
  * @param {string} [params.to=''] - Destination location
  * @param {any[] | null} [params.eligibleVehicles=null] - Array of route-eligible vehicles
  * @param {boolean} [params.enabled=true] - Guard contract: hard-disable fare calculation when false
  * @param {import('../types/transit').TariffEntry | null} [params.tariffEntry=null] - Verified tariff entry
  * @param {boolean} [params.routeVerified=false] - Whether distance/stage came from a curated corridor
+ * @param {Date} [params.asOfDate] - Optional fixed evaluation timestamp (defaults to live minute-tick clock)
  * @returns {{ fareParts: Record<string, any>, displayFare: number | null, fareState: import('../types/transit').FareState, priceMode: string, setPriceMode: Function }}
  */
 export function useFareCalculator(params) {
-  const reactAny = /** @type {any} */ (React);
-  const isInsideReact = Boolean(
-    reactAny?.__SECRET_INTERNALS_DO_NOT_USE_OR_YOU_WILL_BE_FIRED?.ReactCurrentDispatcher?.current
-  );
-
-  if (!isInsideReact) {
-    const quote = calculateFareQuote({ ...params, priceMode: 'per-seat' });
-    return {
-      fareParts: quote.fareParts,
-      displayFare: quote.displayFare,
-      fareState: quote.fareState,
-      priceMode: quote.priceMode,
-      setPriceMode: () => {}
-    };
-  }
-
   const [priceMode, setPriceMode] = useState('per-seat');
+  const [clockTick, setClockTick] = useState(() => Date.now());
+
+  useEffect(() => {
+    if (params.asOfDate instanceof Date) return undefined;
+    const id = setInterval(() => {
+      setClockTick(Date.now());
+    }, 60 * 1000);
+    return () => clearInterval(id);
+  }, [params.asOfDate]);
+
+  const effectiveAsOfMs =
+    params.asOfDate instanceof Date ? params.asOfDate.getTime() : clockTick;
 
   const quote = useMemo(() => {
-    return calculateFareQuote({ ...params, priceMode });
+    return calculateFareQuote({
+      ...params,
+      priceMode,
+      asOfDate: new Date(effectiveAsOfMs)
+    });
   }, [
     params.vehicle,
     params.distance,
@@ -333,7 +334,8 @@ export function useFareCalculator(params) {
     params.enabled,
     params.tariffEntry,
     params.routeVerified,
-    priceMode
+    priceMode,
+    effectiveAsOfMs
   ]);
 
   return {

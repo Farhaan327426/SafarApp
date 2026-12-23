@@ -48,19 +48,39 @@ export const CHARGE_BASES = [
   'stage_slab'
 ];
 
+const OFFICIAL_HOST_SUFFIXES = ['.gov.in', '.nic.in', '.jksrtc.co.in'];
+const OFFICIAL_EXACT_HOSTS = ['gov.in', 'nic.in', 'jksrtc.co.in'];
+const SHA256_HASH_REGEX = /^sha256:[a-f0-9]{64}$/;
+const DATE_ONLY_REGEX = /^\d{4}-\d{2}-\d{2}$/;
+
 /**
- * Validates ISO 8601 date string.
+ * Parses a date string into epoch ms.
+ * Date-only values (YYYY-MM-DD) are interpreted explicitly in IST (+05:30):
+ * start-of-day (00:00:00+05:30) or end-of-day (23:59:59.999+05:30).
+ * @param {unknown} dateStr
+ * @param {'start' | 'end'} [boundary='start']
+ * @returns {number} NaN if invalid
+ */
+function parseEffectiveDateMs(dateStr, boundary = 'start') {
+  if (typeof dateStr !== 'string' || dateStr.trim().length === 0) return NaN;
+  const trimmed = dateStr.trim();
+  const normalized = DATE_ONLY_REGEX.test(trimmed)
+    ? `${trimmed}T${boundary === 'end' ? '23:59:59.999' : '00:00:00'}+05:30`
+    : trimmed;
+  return new Date(normalized).getTime();
+}
+
+/**
+ * Validates ISO 8601 date string or YYYY-MM-DD date string.
  * @param {unknown} dateStr
  * @returns {boolean}
  */
 function isValidDate(dateStr) {
-  if (typeof dateStr !== 'string' || dateStr.trim().length === 0) return false;
-  const d = new Date(dateStr);
-  return !isNaN(d.getTime());
+  return !isNaN(parseEffectiveDateMs(dateStr, 'start'));
 }
 
 /**
- * Validates an HTTPS URL string.
+ * Validates an HTTPS URL restricted to official government/JKRTC hosts.
  * @param {unknown} urlStr
  * @returns {boolean}
  */
@@ -68,7 +88,12 @@ function isValidOfficialUrl(urlStr) {
   if (typeof urlStr !== 'string' || urlStr.trim().length === 0) return false;
   try {
     const parsed = new URL(urlStr);
-    return parsed.protocol === 'https:';
+    if (parsed.protocol !== 'https:') return false;
+    const host = parsed.hostname.toLowerCase();
+    return (
+      OFFICIAL_EXACT_HOSTS.includes(host) ||
+      OFFICIAL_HOST_SUFFIXES.some((suffix) => host.endsWith(suffix))
+    );
   } catch {
     return false;
   }
@@ -127,7 +152,7 @@ export function verifyTariffEntry(tariff, context = {}) {
     return {
       isVerified: false,
       reasonCode: 'MISSING_OFFICIAL_SOURCE_URL',
-      reason: 'Verified tariff is missing a valid HTTPS official source URL.'
+      reason: 'Verified tariff requires an HTTPS URL on an official government host (*.gov.in, *.nic.in, jksrtc.co.in).'
     };
   }
 
@@ -139,6 +164,14 @@ export function verifyTariffEntry(tariff, context = {}) {
     };
   }
 
+  if (typeof tariff.verifiedBy !== 'string' || !tariff.verifiedBy.trim()) {
+    return {
+      isVerified: false,
+      reasonCode: 'MISSING_VERIFIED_BY',
+      reason: 'Verified tariff is missing verifiedBy reviewer attribution.'
+    };
+  }
+
   if (!isValidDate(tariff.verifiedAt)) {
     return {
       isVerified: false,
@@ -147,7 +180,16 @@ export function verifyTariffEntry(tariff, context = {}) {
     };
   }
 
-  if (!isValidDate(tariff.effectiveFrom)) {
+  if (typeof tariff.sourceFileHash !== 'string' || !SHA256_HASH_REGEX.test(tariff.sourceFileHash)) {
+    return {
+      isVerified: false,
+      reasonCode: 'MISSING_SOURCE_FILE_HASH',
+      reason: 'Verified tariff requires a valid sha256 sourceFileHash (sha256:64hex).'
+    };
+  }
+
+  const effectiveFromMs = parseEffectiveDateMs(tariff.effectiveFrom, 'start');
+  if (isNaN(effectiveFromMs)) {
     return {
       isVerified: false,
       reasonCode: 'INVALID_EFFECTIVE_FROM',
@@ -156,7 +198,6 @@ export function verifyTariffEntry(tariff, context = {}) {
   }
 
   const now = context.asOfDate instanceof Date ? context.asOfDate : new Date();
-  const effectiveFromMs = new Date(/** @type {string} */ (tariff.effectiveFrom)).getTime();
   if (now.getTime() < effectiveFromMs) {
     return {
       isVerified: false,
@@ -166,14 +207,14 @@ export function verifyTariffEntry(tariff, context = {}) {
   }
 
   if (tariff.effectiveTo != null) {
-    if (!isValidDate(tariff.effectiveTo)) {
+    const effectiveToMs = parseEffectiveDateMs(tariff.effectiveTo, 'end');
+    if (isNaN(effectiveToMs)) {
       return {
         isVerified: false,
         reasonCode: 'INVALID_EFFECTIVE_TO',
         reason: 'Verified tariff has an invalid effectiveTo date.'
       };
     }
-    const effectiveToMs = new Date(tariff.effectiveTo).getTime();
     if (now.getTime() > effectiveToMs) {
       return {
         isVerified: false,

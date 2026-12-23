@@ -11,7 +11,7 @@ import React from 'react';
 import { renderToString } from 'react-dom/server';
 import { OfflineStatusBanner } from '../src/components/OfflineStatusBanner.js';
 import { buildReferenceSlipPayload, SLIP_TITLE } from '../src/services/referenceSlip.js';
-import { useFareCalculator } from '../src/hooks/useFareCalculator.js';
+import { calculateFareQuote } from '../src/hooks/useFareCalculator.js';
 import { VEHICLE_REGISTRY } from '../src/data/vehicleRegistry.js';
 import { VERIFIED_CONTACTS } from '../src/data/contacts.js';
 import {
@@ -105,7 +105,7 @@ test('UI Integration — Fare Calculation State Engine', async (t) => {
     effectiveTo: null,
     verifiedBy: 'qa-reviewer',
     verifiedAt: '2026-05-02T10:00:00Z',
-    sourceFileHash: 'sha256:test',
+    sourceFileHash: 'sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef',
     provenance: {
       calculationBasis: 'STATUTORY_FIXED_IN_SO_126',
       sourceReference: 'S.O. 126',
@@ -114,7 +114,7 @@ test('UI Integration — Fare Calculation State Engine', async (t) => {
   };
 
   await t.test('NO_DATA / Disabled state: fare is hidden (displayFare === null)', () => {
-    const result = useFareCalculator({
+    const result = calculateFareQuote({
       vehicle: eAutoOption,
       distance: 10,
       enabled: false,
@@ -126,7 +126,7 @@ test('UI Integration — Fare Calculation State Engine', async (t) => {
   });
 
   await t.test('FARE_AVAILABLE: calculated fare is computed when tariffEntry is source-verified', () => {
-    const result = useFareCalculator({
+    const result = calculateFareQuote({
       vehicle: eAutoOption,
       distance: 10,
       enabled: true,
@@ -144,7 +144,7 @@ test('UI Integration — Fare Calculation State Engine', async (t) => {
 
   await t.test('Selected vehicle not eligible: fare hidden, reason displayed', () => {
     const eRickshawOption = VEHICLE_REGISTRY['e-rickshaw'];
-    const result = useFareCalculator({
+    const result = calculateFareQuote({
       vehicle: eRickshawOption,
       distance: 54,
       from: 'Srinagar',

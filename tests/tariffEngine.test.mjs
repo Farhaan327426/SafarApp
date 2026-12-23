@@ -108,7 +108,7 @@ test('Runtime Tariff Verification Gate (Fail-Closed)', async (t) => {
     effectiveTo: null,
     verifiedBy: 'qa-reviewer',
     verifiedAt: '2026-05-02T10:00:00Z',
-    sourceFileHash: 'sha256:abc123'
+    sourceFileHash: 'sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef'
   };
 
   await t.test('Accepts complete verified entry within effective period and geography scope', () => {
@@ -142,6 +142,58 @@ test('Runtime Tariff Verification Gate (Fail-Closed)', async (t) => {
     });
     assert.equal(res.isVerified, false);
     assert.equal(res.reasonCode, 'OUT_OF_GEOGRAPHY_SCOPE');
+  });
+
+  await t.test('Rejects missing verifiedBy or invalid/missing sourceFileHash', () => {
+    const noReviewer = { ...verifiedTemplate, verifiedBy: null };
+    const r1 = verifyTariffEntry(noReviewer, { asOfDate: new Date('2026-06-01T00:00:00Z') });
+    assert.equal(r1.isVerified, false);
+    assert.equal(r1.reasonCode, 'MISSING_VERIFIED_BY');
+
+    const badHash = { ...verifiedTemplate, sourceFileHash: 'sha256:short' };
+    const r2 = verifyTariffEntry(badHash, { asOfDate: new Date('2026-06-01T00:00:00Z') });
+    assert.equal(r2.isVerified, false);
+    assert.equal(r2.reasonCode, 'MISSING_SOURCE_FILE_HASH');
+  });
+
+  await t.test('Restricts officialSourceUrl to official government/JKRTC HTTPS hosts', () => {
+    const thirdParty = { ...verifiedTemplate, officialSourceUrl: 'https://news.example.com/so-126' };
+    const r1 = verifyTariffEntry(thirdParty, { asOfDate: new Date('2026-06-01T00:00:00Z') });
+    assert.equal(r1.isVerified, false);
+    assert.equal(r1.reasonCode, 'MISSING_OFFICIAL_SOURCE_URL');
+
+    const jkrtc = { ...verifiedTemplate, officialSourceUrl: 'https://www.jksrtc.co.in/contact.php' };
+    const r2 = verifyTariffEntry(jkrtc, { asOfDate: new Date('2026-06-01T00:00:00Z') });
+    assert.equal(r2.isVerified, true);
+  });
+
+  await t.test('Parses date-only effectiveFrom/effectiveTo in IST (+05:30)', () => {
+    const istBounded = {
+      ...verifiedTemplate,
+      effectiveFrom: '2026-05-01',
+      effectiveTo: '2026-05-15'
+    };
+
+    // 2026-04-30T23:59:59+05:30 is before 2026-05-01T00:00:00+05:30
+    assert.equal(
+      verifyTariffEntry(istBounded, { asOfDate: new Date('2026-04-30T18:29:59Z') }).reasonCode,
+      'NOT_YET_EFFECTIVE'
+    );
+    // 2026-05-01T00:00:00+05:30 is active
+    assert.equal(
+      verifyTariffEntry(istBounded, { asOfDate: new Date('2026-04-30T18:30:00Z') }).isVerified,
+      true
+    );
+    // 2026-05-15T23:59:59+05:30 is still active (end-of-day IST)
+    assert.equal(
+      verifyTariffEntry(istBounded, { asOfDate: new Date('2026-05-15T18:29:59Z') }).isVerified,
+      true
+    );
+    // 2026-05-16T00:00:00+05:30 is expired
+    assert.equal(
+      verifyTariffEntry(istBounded, { asOfDate: new Date('2026-05-15T18:30:00Z') }).reasonCode,
+      'TARIFF_EXPIRED'
+    );
   });
 });
 

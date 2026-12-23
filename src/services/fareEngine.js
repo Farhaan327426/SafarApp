@@ -2,8 +2,9 @@
 /**
  * SAFAR — Pure Statutory Fare Engine
  * Evaluates machine-readable statutory fare models using integer-paise arithmetic
- * to avoid floating-point rounding errors. Enforces fail-closed checks when
- * verificationStatus metadata is present and not 'verified'.
+ * to avoid floating-point rounding errors. Enforces fail-closed checks:
+ * verificationStatus must strictly equal 'verified', and TERRAIN_RATE requires
+ * an explicit valid terrain key (no silent default).
  */
 
 /**
@@ -33,10 +34,10 @@ function multiplyDistanceRateToRupees(distanceKm, rateRupees) {
  *
  * @param {import('../types/transit').FareCalculation | import('../types/transit').TariffEntry} calculation
  * @param {number} distanceKm - Road network distance in kilometres.
- * @param {import('../types/transit').StatutoryTerrainRegion | string} [terrain='kashmir-plain'] - Corridor statutory tariff terrain.
- * @returns {number | null} Total calculated statutory fare in INR rounded to nearest Rupee, or null if inputs invalid or unverified.
+ * @param {import('../types/transit').StatutoryTerrainRegion | string | null} [terrain=null] - Explicit corridor statutory tariff terrain.
+ * @returns {number | null} Total calculated statutory fare in INR rounded to nearest Rupee, or null if inputs invalid, terrain missing, or unverified.
  */
-export function calculateStatutoryFare(calculation, distanceKm, terrain = 'kashmir-plain') {
+export function calculateStatutoryFare(calculation, distanceKm, terrain = null) {
   if (
     calculation == null ||
     typeof distanceKm !== 'number' ||
@@ -46,12 +47,9 @@ export function calculateStatutoryFare(calculation, distanceKm, terrain = 'kashm
     return null;
   }
 
-  // Fail closed if a TariffEntry with verification metadata is passed and not verified
+  // Strictly fail closed: even direct callers must supply verificationStatus === 'verified'
   const maybeEntry = /** @type {any} */ (calculation);
-  if (
-    typeof maybeEntry.verificationStatus === 'string' &&
-    maybeEntry.verificationStatus !== 'verified'
-  ) {
+  if (maybeEntry.verificationStatus !== 'verified') {
     return null;
   }
 
@@ -115,12 +113,18 @@ export function calculateStatutoryFare(calculation, distanceKm, terrain = 'kashm
 
     case 'TERRAIN_RATE': {
       const { minFare, ratesByTerrain } = calculation;
-      if (typeof minFare !== 'number' || minFare <= 0 || !ratesByTerrain) return null;
+      if (
+        typeof minFare !== 'number' ||
+        minFare <= 0 ||
+        !ratesByTerrain ||
+        typeof terrain !== 'string' ||
+        !terrain.trim()
+      ) {
+        return null;
+      }
       const rate = /** @type {Record<string, number>} */ (ratesByTerrain)[terrain];
-      if (typeof rate !== 'number' || rate <= 0) {
-        throw new Error(
-          `[FARE_ENGINE] No statutory terrain rate for '${terrain}'.`
-        );
+      if (typeof rate !== 'number' || !Number.isFinite(rate) || rate <= 0) {
+        return null;
       }
       return Math.max(
         Math.round(minFare),
