@@ -29,13 +29,13 @@ export const VEHICLE_VISUAL_META = {
     bgGradient: "from-emerald-600/10 via-teal-600/5 to-transparent",
   },
   "vikram-tempo": {
-    name: "Vikram 3-Wheeler Tempo",
+    name: "Vikram Tempo (6-Seater)",
     categoryLabel: "Jammu Urban Stage Shuttle",
-    hallmark: "Front-snout 3-wheeler diesel tempo with canvas roof and longitudinal rear benches",
+    hallmark: "Long-wheelbase diesel tempo with canvas roof and facing longitudinal rear benches",
     howToSpot: "Found across Jammu Urban areas (Satwari, Gandhi Nagar, Canal Road, Jewel, Janipur). Tariff verification pending.",
     luggage: "Light Hand Baggage only",
     idealFor: "Jammu City Intra-Urban Hubs (0–15 km)",
-    tagline: "Jammu's iconic multi-passenger shared 3-wheeler",
+    tagline: "Jammu's multi-passenger shared tempo",
     accentColor: "#a65c2a",
     bgGradient: "from-orange-600/10 via-amber-600/5 to-transparent",
   },
@@ -260,55 +260,51 @@ export function MatadorIllustration({ className = "w-full h-full" }) {
 
 export function VikramTempoIllustration({ className = "w-full h-full" }) {
   return (
-    <svg viewBox="0 0 200 90" fill="none" xmlns="http://www.w3.org/2000/svg" className={className}>
-  <defs>
-    <linearGradient id="tempoBody" x1="0" y1="40" x2="0" y2="72" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stopColor="#ea580c"/>
-      <stop offset="100%" stopColor="#9a3412"/>
-    </linearGradient>
-    <linearGradient id="tempoRoof" x1="0" y1="18" x2="0" y2="34" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stopColor="#fef3c7"/>
-      <stop offset="100%" stopColor="#e4d9b8"/>
-    </linearGradient>
-  </defs>
-  {/*  Ground Shadow  */}
-  <ellipse cx="100" cy="80" rx="78" ry="4" fill="#0f172a" opacity="0.22"/>
-  {/*  Khaki Canvas Canopy  */}
-  <path d="M 32 24 C 32 20 40 18 52 18 L 136 18 C 144 18 150 21 150 26 L 148 36 L 32 36 Z" fill="url(#tempoRoof)"/>
-  <line x1="55" y1="18" x2="55" y2="36" stroke="#9a3412" strokeWidth="1.2"/>
-  <line x1="88" y1="18" x2="88" y2="36" stroke="#9a3412" strokeWidth="1.2"/>
-  <line x1="120" y1="18" x2="120" y2="36" stroke="#9a3412" strokeWidth="1.2"/>
-  {/*  Canopy Support Struts  */}
-  <line x1="36" y1="36" x2="36" y2="60" stroke="#334155" strokeWidth="2"/>
-  <line x1="80" y1="36" x2="80" y2="60" stroke="#334155" strokeWidth="2"/>
-  <line x1="120" y1="36" x2="120" y2="60" stroke="#334155" strokeWidth="2"/>
-  <line x1="148" y1="36" x2="148" y2="52" stroke="#334155" strokeWidth="2"/>
-  {/*  Driver Cab Windshield  */}
-  <polygon points="123,36 146,36 144,52 123,52" fill="#385263" opacity="0.9"/>
-  {/*  Front Snout Diesel Body  */}
-  <path d="M 32 58 L 122 58 L 146 50 L 172 60 C 176 62 178 66 176 71 L 172 73 L 158 73 A 12 12 0 0 1 134 73 L 74 73 A 13 13 0 0 1 48 73 L 32 73 Z" fill="url(#tempoBody)"/>
-  {/*  Rear Passenger Safety Rail  */}
-  <line x1="35" y1="48" x2="120" y2="48" stroke="#cbd5e1" strokeWidth="1.8"/>
-  {/*  Large Round Front Snout Headlamp  */}
-  <circle cx="174" cy="65" r="4.5" fill="#fef08a" stroke="#fff" strokeWidth="1"/>
-  <circle cx="174" cy="65" r="1.5" fill="#fff"/>
-  {/*  Side Branding  */}
-  <rect x="52" y="61" width="58" height="7" rx="1.5" fill="#431407" opacity="0.7"/>
-  <text x="56" y="66.5" fill="#fef08a" fontSize="5" fontWeight="bold" fontFamily="sans-serif">VIKRAM JAMMU</text>
-  {/*  Rear Wheel  */}
-  <g>
-    <circle cx="61" cy="73" r="13" fill="#1e293b"/>
-    <circle cx="61" cy="73" r="8" fill="#64748b"/>
-    <circle cx="61" cy="73" r="4" fill="#cbd5e1"/>
-    <circle cx="61" cy="73" r="1.5" fill="#1e293b"/>
-  </g>
-  {/*  Front Wheel (Snout Mounted)  */}
-  <g>
-    <circle cx="160" cy="74" r="11" fill="#1e293b"/>
-    <circle cx="160" cy="74" r="6" fill="#64748b"/>
-    <circle cx="160" cy="74" r="3" fill="#cbd5e1"/>
-  </g>
-</svg>
+    <svg viewBox="0 0 220 92" fill="none" xmlns="http://www.w3.org/2000/svg" className={className}>
+      <defs>
+        <linearGradient id="vikramLower" x1="0" y1="46" x2="0" y2="73" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#c2410c"/>
+          <stop offset="100%" stopColor="#7c2d12"/>
+        </linearGradient>
+        <linearGradient id="vikramCanopy" x1="0" y1="16" x2="0" y2="30" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#fef3c7"/>
+          <stop offset="100%" stopColor="#d6cbb0"/>
+        </linearGradient>
+        <linearGradient id="vikramInterior" x1="0" y1="26" x2="0" y2="54" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#334155"/>
+          <stop offset="100%" stopColor="#1e293b"/>
+        </linearGradient>
+      </defs>
+      <ellipse cx="110" cy="82" rx="96" ry="4" fill="#0f172a" opacity="0.22"/>
+      <path d="M 18 22 C 18 18 23 16 30 16 L 160 16 C 166 16 170 19 170 24 L 170 27 L 18 27 Z" fill="url(#vikramCanopy)" stroke="#7c2d12" strokeWidth="0.9"/>
+      <line x1="24" y1="13" x2="156" y2="13" stroke="#475569" strokeWidth="1.3" strokeLinecap="round"/>
+      <rect x="20" y="27" width="110" height="27" fill="url(#vikramInterior)"/>
+      <rect x="26" y="42" width="28" height="10" rx="2" fill="#475569" stroke="#94a3b8" strokeWidth="0.6"/>
+      <rect x="58" y="42" width="28" height="10" rx="2" fill="#475569" stroke="#94a3b8" strokeWidth="0.6"/>
+      <rect x="90" y="42" width="28" height="10" rx="2" fill="#475569" stroke="#94a3b8" strokeWidth="0.6"/>
+      <rect x="26" y="36" width="28" height="6" rx="1.5" fill="#64748b"/>
+      <rect x="58" y="36" width="28" height="6" rx="1.5" fill="#64748b"/>
+      <rect x="90" y="36" width="28" height="6" rx="1.5" fill="#64748b"/>
+      <line x1="20" y1="27" x2="20" y2="54" stroke="#1e293b" strokeWidth="2.2"/>
+      <line x1="56" y1="27" x2="56" y2="54" stroke="#1e293b" strokeWidth="1.8"/>
+      <line x1="92" y1="27" x2="92" y2="54" stroke="#1e293b" strokeWidth="1.8"/>
+      <line x1="129" y1="27" x2="129" y2="54" stroke="#1e293b" strokeWidth="2.4"/>
+      <line x1="20" y1="45" x2="129" y2="45" stroke="#e2e8f0" strokeWidth="1.8"/>
+      <path d="M 130 27 L 164 27 L 170 46 L 130 46 Z" fill="#0f172a"/>
+      <polygon points="134,30 161,30 165,44 134,44" fill="#385263"/>
+      <rect x="12" y="65" width="9" height="4" rx="1" fill="#334155"/>
+      <path d="M 18 52 L 169 52 L 174 47 L 198 52 C 202 53 204 57 204 62 L 204 69 C 204 71 202 73 199 73 L 191 73 A 13 13 0 0 1 165 73 L 69 73 A 13 13 0 0 1 43 73 L 20 73 C 18 73 17 71 17 69 L 17 54 C 17 53 17.5 52 18 52 Z" fill="url(#vikramLower)" stroke="#431407" strokeWidth="0.8"/>
+      <rect x="18" y="52" width="150" height="3.5" fill="#fde68a"/>
+      <rect x="34" y="58" width="84" height="10" rx="2" fill="#431407" opacity="0.9"/>
+      <text x="76" y="65" fill="#fef3c7" fontSize="5.6" fontWeight="bold" fontFamily="sans-serif" textAnchor="middle" letterSpacing="0.4">VIKRAM • 6 SEATS</text>
+      <circle cx="201" cy="60" r="4" fill="#fef08a" stroke="#ca8a04" strokeWidth="0.8"/>
+      <circle cx="56" cy="73" r="13" fill="#1e293b"/>
+      <circle cx="56" cy="73" r="7.8" fill="#64748b"/>
+      <circle cx="56" cy="73" r="3.6" fill="#cbd5e1"/>
+      <circle cx="178" cy="73" r="12.5" fill="#1e293b"/>
+      <circle cx="178" cy="73" r="7.2" fill="#64748b"/>
+      <circle cx="178" cy="73" r="3.2" fill="#cbd5e1"/>
+    </svg>
   );
 }
 

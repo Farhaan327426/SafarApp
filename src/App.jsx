@@ -131,7 +131,7 @@ const vehicleOptions = [
     detail: "Jammu urban stage category — tariff verification pending S.O. 126 PDF",
     icon: CarFront,
     calcType: "urban-stage",
-    capacity: "6 to 8 Seats",
+    capacity: "6 Seats",
     badge: "Jammu Slabs",
     isPerSeat: true,
     seatsMultiplier: 6,
