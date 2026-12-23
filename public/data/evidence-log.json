@@ -15,6 +15,17 @@
       "notes": "Confirm whether any later 2026 notification amends or supersedes S.O. 126."
     },
     {
+      "id": "req-tc-01-p-mvd-2026-pdf",
+      "item": "Full 77-page Transport Commissioner implementing order 01-P-MVD of 2026 (30 April 2026) including slab tables, pre-paid taxi routes, and concession rules",
+      "recipient": "Transport Commissioner, Jammu & Kashmir (MVD)",
+      "channel": "written_request",
+      "requestedAt": null,
+      "status": "not_sent",
+      "receivedAt": null,
+      "linkedOrderId": "jk-tc-01-p-mvd-2026",
+      "notes": "Primary source needed to resolve reported conflicts: Big Bus per-km rates, Tata Magic & Mini-Bus slabs, petrol auto base/per-km, Medium/Premium taxi route rates, Vikram Tempo, and 50% concessions."
+    },
+    {
       "id": "req-so-97-sro-341-chain",
       "item": "Full official PDFs of SRO-341 and S.O. 97 (19 March 2021) plus any EV-specific fare orders",
       "recipient": "J&K Transport Department / State Transport Authority",

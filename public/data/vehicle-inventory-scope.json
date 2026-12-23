@@ -1,0 +1,43 @@
+{
+  "schemaVersion": "1.0.0",
+  "compiledAt": "2026-12-23",
+  "description": "Scope and unresolved-conflicts reference for J&K passenger transport categories. Non-authoritative planning metadata — never used to compute or verify passenger fares.",
+  "governingOrdersPendingReview": ["jk-so-126-2026", "jk-tc-01-p-mvd-2026", "jk-so-97-2021", "jk-sro-341"],
+  "inCalculatorScope": [
+    { "category": "big_bus", "currentId": "private-bus", "status": "needs_review" },
+    { "category": "medium_bus", "currentId": null, "status": "not_modeled" },
+    { "category": "mini_bus_matador", "currentId": "mini-bus", "status": "needs_review_slab_model" },
+    { "category": "tata_magic_stage", "currentId": "tata-magic", "status": "needs_review_slab_model" },
+    { "category": "city_e_bus", "currentId": null, "status": "not_modeled" },
+    { "category": "base_taxi_maxi_cab", "currentId": "taxi-sedan", "status": "needs_review" },
+    { "category": "shared_maxi_cab", "currentId": "shared-cab", "status": "needs_review" },
+    { "category": "tempo_traveller", "currentId": "force-traveler", "status": "needs_review" },
+    { "category": "medium_tourist_cab", "currentId": null, "status": "not_modeled" },
+    { "category": "premium_tourist_cab", "currentId": "taxi-suv", "status": "needs_review" },
+    { "category": "petrol_auto", "currentId": "auto", "status": "needs_review" },
+    { "category": "e_auto", "currentId": "e-auto", "status": "needs_review" },
+    { "category": "e_rickshaw", "currentId": "e-rickshaw", "status": "needs_review" },
+    { "category": "vikram_tempo", "currentId": "vikram-tempo", "status": "needs_review" }
+  ],
+  "excludedFromFareCalculator": [
+    { "category": "bike_taxi_app", "reason": "Reported prohibited since July 2026 pending policy notification." },
+    { "category": "rental_two_wheeler", "reason": "Policy reported under consideration; no notified tariff." },
+    { "category": "delivery_two_wheeler", "reason": "Not a passenger service." },
+    { "category": "goods_carriers_with_passengers", "reason": "No passenger fare; legality unverified." },
+    { "category": "freight_goods_only", "reason": "No official freight tariff; out of passenger scope." },
+    { "category": "school_bus", "reason": "Regulated separately by FFRC Order 09 (6 Oct 2022); varies by school." },
+    { "category": "college_bus", "reason": "Institutional service; no public tariff." },
+    { "category": "ambulance", "reason": "Emergency medical service; no verified notified rate found." },
+    { "category": "metro", "reason": "Proposal stage; not operating." },
+    { "category": "pilgrim_rail_ropeway_non_motor", "reason": "Helicopter, battery car, ropeway, pony/palki/porter, rail, and gondola are regulated outside MVD/STA." }
+  ],
+  "unresolvedConflicts": [
+    "Big Bus per-km: current tariffs.json placeholder (Kashmir plain 1.65, hill 1.95; Jammu plain 1.35, hill 1.90) differs from reported post-revision figures (1.40, 1.94, 1.32, 1.88).",
+    "Tata Magic & Mini-Bus: current MIN_PLUS_PER_KM formula likely needs a distance-slab model (plus beyond-20 km rate reconciled against 1.19/1.64 vs 1.40/1.94).",
+    "Petrol auto: current placeholder (25 first km + 15/km) differs from reported (46 for first 2 km + 20/km).",
+    "Concessions: reported 50% concessions (e.g. students during school hours) are not yet modeled in the fare engine.",
+    "App cabs: dynamic band rules differ from fixed stand tariffs; out of static fare scope until official rules are verified.",
+    "Pre-paid airport/railway taxi routes and Yatra taxi/maxi-cab sheets require direct PDF inspection for units and vehicle class.",
+    "S.O. 126 date: Law Dept index shows 29 April 2026 while mirror metadata shows 24 April 2026."
+  ]
+}

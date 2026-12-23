@@ -32,6 +32,30 @@
       "notes": "Index entry confirmed; official Gazette PDF and implementing Transport Commissioner / STA schedules still pending inspection."
     },
     {
+      "orderId": "jk-tc-01-p-mvd-2026",
+      "officialNumber": "01-P-MVD of 2026",
+      "title": "Transport Commissioner implementing order for commercial passenger vehicle fares (77-page PDF)",
+      "issuedAt": "2026-04-30",
+      "effectiveFrom": null,
+      "effectiveTo": null,
+      "jurisdiction": {
+        "type": "ut",
+        "code": "JK"
+      },
+      "appliesTo": [],
+      "amends": ["jk-so-126-2026"],
+      "supersedes": [],
+      "supersededBy": null,
+      "sourceUrl": null,
+      "sourceFileHash": null,
+      "reviewStatus": "pending",
+      "reviewCadence": "quarterly",
+      "nextReviewDue": "2027-03-23",
+      "reviewedBy": null,
+      "reviewedAt": null,
+      "notes": "Cited by the SASB Yatra rate sheet as 01-P-MVD of 2026 dated 30 April 2026. The 77-page fare PDF has not been read yet; resolve bus per-km rates, Tata Magic/Mini-Bus slabs, petrol auto rates, taxi tiers, airport/railway pre-paid routes, and 50% concessions directly from this PDF."
+    },
+    {
       "orderId": "jk-so-97-2021",
       "officialNumber": "S.O. 97",
       "title": "Direction to STA to fix maximum chargeable fares (19% hike over SRO-341)",
