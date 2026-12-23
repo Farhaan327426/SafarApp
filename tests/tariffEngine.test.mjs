@@ -231,3 +231,48 @@ test('Tariff Comparator & Precedence Resolution', async (t) => {
     assert.deepEqual(busDelta.changes['kashmir-hill'], { old: 1.95, new: 2.05 });
   });
 });
+
+test('Anti-Fake-Verification Repository Guardrails', async (t) => {
+  const legalOrders = JSON.parse(
+    readFileSync(new URL('../public/data/legal-orders.json', import.meta.url), 'utf-8')
+  );
+  const corridors = JSON.parse(
+    readFileSync(new URL('../public/data/corridors.json', import.meta.url), 'utf-8')
+  );
+
+  await t.test('Every verified tariff in public/data/tariffs.json has full provenance and a reviewed legal order', () => {
+    for (const [id, entry] of Object.entries(canonicalTariffs.tariffs)) {
+      if (entry.verificationStatus === 'verified') {
+        assert.ok(entry.notificationNumber, `${id}: verified tariff missing notificationNumber`);
+        assert.ok(entry.notificationDate, `${id}: verified tariff missing notificationDate`);
+        assert.ok(entry.officialSourceUrl, `${id}: verified tariff missing officialSourceUrl`);
+        assert.ok(entry.scheduleReference, `${id}: verified tariff missing scheduleReference`);
+        assert.ok(entry.verifiedBy, `${id}: verified tariff missing verifiedBy`);
+        assert.ok(entry.verifiedAt, `${id}: verified tariff missing verifiedAt`);
+        assert.match(entry.sourceFileHash || '', /^sha256:[a-f0-9]{64}$/, `${id}: invalid sourceFileHash`);
+
+        const order = legalOrders.orders.find((o) => o.officialNumber === entry.notificationNumber);
+        assert.ok(order, `${id}: notification '${entry.notificationNumber}' missing from legal-orders.json`);
+        assert.notEqual(order.reviewStatus, 'pending', `${id}: linked order must not be pending`);
+      }
+    }
+  });
+
+  await t.test('Every verified corridor must carry a non-placeholder distanceSource', () => {
+    for (const c of corridors) {
+      if (c.verified === true) {
+        assert.ok(c.distanceSource && c.distanceSource !== 'unverified_placeholder', `${c.id}: verified corridor needs real distanceSource`);
+      }
+    }
+  });
+
+  await t.test('Every legal order tracks supersededBy and quarterly review metadata', () => {
+    assert.equal(legalOrders.reviewPolicy?.cadence, 'quarterly');
+    assert.match(legalOrders.reviewPolicy?.nextCheckDue || '', /^\d{4}-\d{2}-\d{2}$/);
+    for (const o of legalOrders.orders) {
+      assert.ok(Object.prototype.hasOwnProperty.call(o, 'supersededBy'), `${o.orderId}: missing supersededBy field`);
+      assert.equal(o.reviewCadence, 'quarterly', `${o.orderId}: missing quarterly reviewCadence`);
+      assert.match(o.nextReviewDue || '', /^\d{4}-\d{2}-\d{2}$/, `${o.orderId}: invalid nextReviewDue`);
+    }
+  });
+});

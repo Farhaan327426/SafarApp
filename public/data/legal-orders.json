@@ -1,6 +1,11 @@
 {
-  "schemaVersion": "1.0.0",
+  "schemaVersion": "1.1.0",
   "description": "Legal-order register template for J&K commercial passenger fare notifications. Do not populate numeric rates or mark orders verified without inspecting the official Gazette PDF and completing two-person review.",
+  "reviewPolicy": {
+    "cadence": "quarterly",
+    "nextCheckDue": "2027-03-23",
+    "notes": "Re-check J&K Law Department SRO/SO index and Transport Department site every quarter for amendments, corrigenda, or superseding orders."
+  },
   "orders": [
     {
       "orderId": "jk-so-126-2026",
@@ -16,9 +21,12 @@
       "appliesTo": [],
       "amends": [],
       "supersedes": [],
+      "supersededBy": null,
       "sourceUrl": "https://law.jk.gov.in/LnJNotSRO_SO.php",
       "sourceFileHash": null,
       "reviewStatus": "pending",
+      "reviewCadence": "quarterly",
+      "nextReviewDue": "2027-03-23",
       "reviewedBy": null,
       "reviewedAt": null,
       "notes": "Index entry confirmed; official Gazette PDF and implementing Transport Commissioner / STA schedules still pending inspection."
@@ -37,9 +45,12 @@
       "appliesTo": [],
       "amends": ["jk-sro-341"],
       "supersedes": [],
+      "supersededBy": null,
       "sourceUrl": "https://rgp.jk.gov.in/pdf/SRO/SO-2021/S.%20O.%20%2097%202021%20PDF.pdf",
       "sourceFileHash": null,
       "reviewStatus": "pending",
+      "reviewCadence": "quarterly",
+      "nextReviewDue": "2027-03-23",
       "reviewedBy": null,
       "reviewedAt": null,
       "notes": "Percentage-hike direction over SRO-341, not a standalone complete rate table. Confirm whether superseded by S.O. 126 or a later 2026 order."
@@ -58,9 +69,12 @@
       "appliesTo": [],
       "amends": [],
       "supersedes": [],
+      "supersededBy": null,
       "sourceUrl": null,
       "sourceFileHash": null,
       "reviewStatus": "pending",
+      "reviewCadence": "quarterly",
+      "nextReviewDue": "2027-03-23",
       "reviewedBy": null,
       "reviewedAt": null,
       "notes": "Full official PDF required before deriving any formula from percentage-hike orders."

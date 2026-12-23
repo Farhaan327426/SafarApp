@@ -1,0 +1,40 @@
+{
+  "schemaVersion": "1.0.0",
+  "description": "Public log of external document and verification requests required before SAFAR can publish verified fares, corridor distances, or grievance contacts. Leave requestedAt null until a request is actually sent.",
+  "lastUpdated": "2026-12-23",
+  "requests": [
+    {
+      "id": "req-so-126-pdf",
+      "item": "Official PDF of S.O. 126 dated 29 April 2026 and all implementing Transport Commissioner / STA schedules",
+      "recipient": "J&K Transport Department / Motor Vehicles Department",
+      "channel": "written_request",
+      "requestedAt": null,
+      "status": "not_sent",
+      "receivedAt": null,
+      "linkedOrderId": "jk-so-126-2026",
+      "notes": "Confirm whether any later 2026 notification amends or supersedes S.O. 126."
+    },
+    {
+      "id": "req-so-97-sro-341-chain",
+      "item": "Full official PDFs of SRO-341 and S.O. 97 (19 March 2021) plus any EV-specific fare orders",
+      "recipient": "J&K Transport Department / State Transport Authority",
+      "channel": "written_request",
+      "requestedAt": null,
+      "status": "not_sent",
+      "receivedAt": null,
+      "linkedOrderId": "jk-so-97-2021",
+      "notes": "Required to verify base schedules, EV categories, slabs, waiting/night/luggage charges, and rounding rules."
+    },
+    {
+      "id": "req-district-contacts",
+      "item": "Current official grievance contacts (phone, email, office address, portal) for district ARTO/RTO offices and Traffic Police control rooms",
+      "recipient": "J&K Transport Department / Traffic Police J&K",
+      "channel": "written_request",
+      "requestedAt": null,
+      "status": "not_sent",
+      "receivedAt": null,
+      "linkedOrderId": null,
+      "notes": "Needed so private-operator fare dispute drafts route to verified authorities."
+    }
+  ]
+}

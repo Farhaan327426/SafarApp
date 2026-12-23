@@ -61,9 +61,12 @@ export interface LegalOrderRecord {
   appliesTo: string[];
   amends: string[];
   supersedes: string[];
+  supersededBy: string | null;
   sourceUrl: string | null;
   sourceFileHash: string | null;
   reviewStatus: 'pending' | 'transcribed' | 'legally_reviewed';
+  reviewCadence: 'quarterly';
+  nextReviewDue: string;
   reviewedBy: string | null;
   reviewedAt: string | null;
   notes?: string;
