@@ -291,7 +291,7 @@
       "verificationStatus": "needs_review",
       "serviceModel": "contract_carriage",
       "chargeBasis": "whole_vehicle",
-      "applicableCategoryLabel": "Premium Tourist Taxi (SUV / Maxi-Cab)",
+      "applicableCategoryLabel": "Premium Tourist Cab (Innova / Fortuner)",
       "applicableGeography": ["Kashmir", "Jammu", "both"],
       "notificationNumber": "S.O. 126",
       "notificationDate": "2026-04-29",
@@ -380,6 +380,96 @@
         "sourceReference": "S.O. 126 of 2026 (PDF unverified)",
         "baselineSource": "S.O. 97 dated 19 March 2021",
         "absoluteFareSource": "PENDING_TRANSPORT_COMMISSIONER_NOTIFICATION"
+      }
+    },
+    "taxi-maxi-base": {
+      "calculationType": "PENDING",
+      "currency": "INR",
+      "verificationStatus": "needs_review",
+      "serviceModel": "contract_carriage",
+      "chargeBasis": "whole_vehicle",
+      "applicableCategoryLabel": "Base taxi / maxi cab hire (Sumo, Bolero, Winger)",
+      "applicableGeography": ["Kashmir", "Jammu"],
+      "notificationNumber": "S.O. 126",
+      "notificationDate": "2026-04-29",
+      "officialSourceUrl": null,
+      "scheduleReference": null,
+      "effectiveFrom": null,
+      "effectiveTo": null,
+      "verifiedBy": null,
+      "verifiedAt": null,
+      "sourceFileHash": null,
+      "derivation": {
+        "legalBasis": "S.O. 126 of 2026 (PDF unread)",
+        "baseline": null,
+        "adjustment": "PENDING",
+        "absoluteRateSource": "PENDING"
+      },
+      "provenance": {
+        "calculationBasis": "PENDING_OFFICIAL_GAZETTE_PDF",
+        "sourceReference": "S.O. 126 of 2026 (PDF unread)",
+        "baselineSource": null,
+        "absoluteFareSource": "PENDING"
+      }
+    },
+    "taxi-medium": {
+      "calculationType": "PENDING",
+      "currency": "INR",
+      "verificationStatus": "needs_review",
+      "serviceModel": "contract_carriage",
+      "chargeBasis": "whole_vehicle",
+      "applicableCategoryLabel": "Medium tourist cab (Tavera, Scorpio, Xylo)",
+      "applicableGeography": ["Kashmir", "Jammu"],
+      "notificationNumber": "S.O. 126",
+      "notificationDate": "2026-04-29",
+      "officialSourceUrl": null,
+      "scheduleReference": null,
+      "effectiveFrom": null,
+      "effectiveTo": null,
+      "verifiedBy": null,
+      "verifiedAt": null,
+      "sourceFileHash": null,
+      "derivation": {
+        "legalBasis": "S.O. 126 of 2026 (PDF unread)",
+        "baseline": null,
+        "adjustment": "PENDING",
+        "absoluteRateSource": "PENDING"
+      },
+      "provenance": {
+        "calculationBasis": "PENDING_OFFICIAL_GAZETTE_PDF",
+        "sourceReference": "S.O. 126 of 2026 (PDF unread)",
+        "baselineSource": null,
+        "absoluteFareSource": "PENDING"
+      }
+    },
+    "ac-coach": {
+      "calculationType": "PENDING",
+      "currency": "INR",
+      "verificationStatus": "needs_review",
+      "serviceModel": "other",
+      "chargeBasis": "per_passenger",
+      "applicableCategoryLabel": "Air-conditioned coach",
+      "applicableGeography": ["Kashmir", "Jammu"],
+      "notificationNumber": "S.O. 126",
+      "notificationDate": "2026-04-29",
+      "officialSourceUrl": null,
+      "scheduleReference": null,
+      "effectiveFrom": null,
+      "effectiveTo": null,
+      "verifiedBy": null,
+      "verifiedAt": null,
+      "sourceFileHash": null,
+      "derivation": {
+        "legalBasis": "S.O. 126 of 2026 (PDF unread)",
+        "baseline": null,
+        "adjustment": "PENDING",
+        "absoluteRateSource": "PENDING"
+      },
+      "provenance": {
+        "calculationBasis": "PENDING_OFFICIAL_GAZETTE_PDF",
+        "sourceReference": "S.O. 126 of 2026 (PDF unread)",
+        "baselineSource": null,
+        "absoluteFareSource": "PENDING"
       }
     }
   }

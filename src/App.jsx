@@ -56,7 +56,7 @@ import { OfflineStatusBanner } from "./components/OfflineStatusBanner.js";
 import corridorsData from "../public/data/corridors.json";
 
 const vehicleCategories = [
-  { key: "all", label: "All Vehicles (11)" },
+  { key: "all", label: "All Vehicles (14)" },
   { key: "ev", label: "Autos & EVs" },
   { key: "shared", label: "Shared Cabs" },
   { key: "bus", label: "Buses & Matadors" },
@@ -256,11 +256,11 @@ const vehicleOptions = [
   {
     key: "taxi-suv",
     id: "taxi-suv",
-    name: "Premium Tourist Taxi (SUV)",
+    name: "Premium Tourist Cab (Innova / Fortuner)",
     category: "taxi",
     permitType: "contract-tourist",
-    label: "SUV Taxi",
-    sublabel: "Innova / Scorpio (Private Cab)",
+    label: "Premium Tourist Cab",
+    sublabel: "Innova / Fortuner (Private Cab)",
     detail: "Premium tourist maxi-cab — tariff verification pending",
     icon: CarFront,
     calcType: "standard",
@@ -272,6 +272,27 @@ const vehicleOptions = [
     districtFootprint: "All J&K Alpine Circuits, Airport Transfers & Long-Distance",
     operationalZone: VEHICLE_OPERATIONAL_ZONES["taxi-suv"].operationalZone,
   },
+  ...[
+    ["taxi-maxi-base", "Base taxi / maxi cab", "taxi"],
+    ["taxi-medium", "Medium tourist cab", "taxi"],
+    ["ac-coach", "AC coach", "bus"],
+  ].map(([key, label, category]) => ({
+    key,
+    id: key,
+    name: label,
+    label,
+    category,
+    sublabel: "Fare not yet verified",
+    detail: "Tariff verification pending S.O. 126 PDF",
+    icon: key === "ac-coach" ? BusFront : CarFront,
+    capacity: "Check permit",
+    badge: "Unverified",
+    isPerSeat: key === "ac-coach",
+    seatsMultiplier: 1,
+    color: key === "ac-coach" ? "#3f6e5b" : key === "taxi-medium" ? "#3e6b8a" : "#a94f27",
+    districtFootprint: "Pending S.O. 126 PDF verification",
+    operationalZone: VEHICLE_OPERATIONAL_ZONES[key]?.operationalZone,
+  })),
 ];
 
 const popularLocations = [
@@ -1209,7 +1230,7 @@ export default function App() {
           <div className="flex items-center gap-2 sm:gap-3">
             <div className="hidden xl:flex items-center gap-2 px-3 py-1.5 rounded-xl bg-amber-50 border border-amber-200 text-[11px] text-amber-900 font-medium">
               <span className="relative flex h-2 w-2 rounded-full bg-amber-500"></span>
-              <span>{verifiedTariffCount}/11 Tariffs Verified</span>
+              <span>{verifiedTariffCount}/14 Tariffs Verified</span>
             </div>
 
             {/* Help, Passenger Rights & Verified Contacts Toggle */}
@@ -1369,7 +1390,7 @@ export default function App() {
           <div className="bg-[#fbfcf8] border border-[#dce5dc] rounded-3xl p-6 sm:p-8 shadow-sm">
             <div className="pb-4 border-b border-[#e5ece3]">
               <h2 className="text-xl font-extrabold text-[#234b4c]">
-                11-Category Tariff Source Reconciliation
+                14-Category Tariff Source Reconciliation
               </h2>
               <p className="text-xs text-[#4a6d65] mt-1">
                 SAFAR displays statutory fares only after the complete notification chain (SRO-341 / S.O. 97 / S.O. 126 PDF &amp; STA/TC schedules) is verified. Categories marked <strong className="text-amber-800">needs_review</strong> fail closed in the calculator.
@@ -1434,7 +1455,7 @@ export default function App() {
             </div>
             <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#edf5ee] border border-[#d2e4d4] text-[#426a54] font-semibold text-[11px]">
               <ShieldCheck size={13} className="text-[#426a54]" />
-              <span>J&amp;K Passenger Fare &amp; Route Reference ({verifiedTariffCount}/11 Verified)</span>
+              <span>J&amp;K Passenger Fare &amp; Route Reference ({verifiedTariffCount}/14 Verified)</span>
             </div>
           </div>
           <p className="text-center sm:text-left text-[11px] text-[#4a6d65] border-t border-[#e5ece3] pt-3">
@@ -1457,7 +1478,7 @@ export default function App() {
                   <h3 className="font-bold text-lg text-[#234b4c] flex items-center gap-2">
                     <span>J&K Vehicle Fleet & Recognition Guide</span>
                     <span className="text-[10px] font-extrabold bg-[#234b4c] text-[#f4f6ed] px-2 py-0.5 rounded-full">
-                      11 Categories
+                      14 Categories
                     </span>
                   </h3>
                   <p className="text-xs text-[#4a6d65] mt-0.5">
@@ -1629,7 +1650,7 @@ export default function App() {
                   2
                 </span>
                 <div>
-                  <h4 className="font-bold text-[#234b4c]">Select Vehicle (11 Canonical Categories)</h4>
+                  <h4 className="font-bold text-[#234b4c]">Select Vehicle (14 Canonical Categories)</h4>
                   <p className="text-[#4a6d65] mt-0.5">
                     Choose from E-Rickshaws, E-Autos, Petrol Autos, Tata Magic, Vikram Tempo, Matadors, Big Buses, Shared Cabs, Tempo Travelers, or Contract Taxis.
                   </p>

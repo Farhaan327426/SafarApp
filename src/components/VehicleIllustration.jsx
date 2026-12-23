@@ -2,7 +2,7 @@ import React from "react";
 
 /**
  * High-fidelity, responsive vector illustrations and recognition metadata
- * for all 11 statutory transit vehicle types across Jammu & Kashmir.
+ * for all 14 statutory transit vehicle types across Jammu & Kashmir.
  */
 
 export const VEHICLE_VISUAL_META = {
@@ -117,15 +117,48 @@ export const VEHICLE_VISUAL_META = {
     bgGradient: "from-sky-600/10 via-slate-600/5 to-transparent",
   },
   "taxi-suv": {
-    name: "SUV Taxi (Innova / Scorpio)",
-    categoryLabel: "Alpine Tourist SUV",
-    hallmark: "Silver/Graphite Toyota Innova Crysta or Scorpio with sleek roof luggage rack",
+    name: "Premium Tourist Cab (Innova / Fortuner)",
+    categoryLabel: "Premium Alpine Tourist SUV",
+    hallmark: "Silver/Graphite Toyota Innova Crysta or Fortuner with sleek roof luggage rack",
     howToSpot: "Stationed at Premium Tourist Taxi Stands (TRC Srinagar, Jammu Airport, Katra). Required for high-altitude passes during winter/monsoon.",
     luggage: "Heavy Baggage (Spacious boot + rooftop carrier)",
     idealFor: "All-Weather Alpine Passes, Gulmarg, Sonmarg, Sinthan Top, Leh Road",
     tagline: "Robust all-terrain alpine comfort for mountain highways",
     accentColor: "#28536b",
     bgGradient: "from-cyan-700/10 via-blue-700/5 to-transparent",
+  },
+  "taxi-maxi-base": {
+    name: "Base Taxi / Maxi Cab (Sumo, Bolero, Winger)",
+    categoryLabel: "Base Contract Maxi-Cab",
+    hallmark: "Whole-vehicle hire of Tata Sumo, Bolero, or Winger for private trips",
+    howToSpot: "Available at district taxi stands and tourist booking counters. Fare verification pending.",
+    luggage: "Heavy Rooftop / Rear Cargo",
+    idealFor: "Whole-vehicle charters and inter-district routes",
+    tagline: "Private base-category maxi-cab hire",
+    accentColor: "#a94f27",
+    bgGradient: "from-amber-500/10 via-orange-500/5 to-transparent",
+  },
+  "taxi-medium": {
+    name: "Medium Tourist Cab (Tavera, Scorpio, Xylo)",
+    categoryLabel: "Medium Tourist SUV / MUV",
+    hallmark: "Whole-vehicle hire of Chevrolet Tavera, Mahindra Scorpio, or Xylo",
+    howToSpot: "Available at tourist taxi stands across Srinagar, Jammu, and Katra. Fare verification pending.",
+    luggage: "Large Boot + Rooftop Carrier",
+    idealFor: "Family tours and inter-district highway trips",
+    tagline: "Mid-tier private tourist cab hire",
+    accentColor: "#3e6b8a",
+    bgGradient: "from-sky-600/10 via-slate-600/5 to-transparent",
+  },
+  "ac-coach": {
+    name: "AC Coach",
+    categoryLabel: "Air-Conditioned Passenger Coach",
+    hallmark: "Large air-conditioned intercity coach with tinted panoramic windows",
+    howToSpot: "Operates from major bus stands and terminals. Confirm permit and service class in S.O. 126 PDF.",
+    luggage: "Underbelly luggage bay and overhead racks",
+    idealFor: "Long-distance intercity highways",
+    tagline: "Air-conditioned highway coach travel",
+    accentColor: "#3f6e5b",
+    bgGradient: "from-emerald-700/10 via-cyan-700/5 to-transparent",
   },
 };
 
@@ -712,6 +745,12 @@ export default function VehicleIllustration({ vehicleKey, className = "w-full h-
       return <SedanTaxiIllustration className={className} />;
     case "taxi-suv":
       return <SUVTaxiIllustration className={className} />;
+    case "taxi-maxi-base":
+      return <TataSumoIllustration className={className} />;
+    case "taxi-medium":
+      return <SUVTaxiIllustration className={className} />;
+    case "ac-coach":
+      return <PrivateBusIllustration className={className} />;
     default:
       return <TataSumoIllustration className={className} />;
   }

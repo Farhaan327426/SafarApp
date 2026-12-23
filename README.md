@@ -6,7 +6,7 @@
 
 | Coverage Metric | Current Status |
 |---|---|
-| Verified vehicle tariffs | **0 / 11** (`needs_review` — awaiting official S.O. 126 PDF & implementing schedules) |
+| Verified vehicle tariffs | **0 / 14** (`needs_review` — awaiting official S.O. 126 PDF & implementing schedules) |
 | Verified priority corridors | **0 / 8** (`distanceSource: "unverified_placeholder"`) |
 | Offline app-shell PWA | **Not yet implemented** (no Service Worker or `manifest.webmanifest` yet; only `localStorage` tariff caching exists) |
 | Grievance directory | Emergency (`112`, `108`, `181`), NHAI (`1033`), JKRTC (`9149473175` / portal); district RTO/ARTO & Traffic Police pending verification |

@@ -25,15 +25,18 @@ describe("SAFAR Statutory Vehicle Operational Zones & Corridor Profiles", () => 
 
     const eligible = filterEligibleVehicles(mockVehicles, profile).map((v) => v.key);
 
-    // Eligible vehicles under truth table (7 vehicles)
+    // Eligible vehicles under truth table (10 vehicles)
     assert.ok(eligible.includes("vikram-tempo"), "Vikram / Safa Urban must be eligible in Jammu Intracity");
     assert.ok(eligible.includes("auto"), "Auto Rickshaw must be eligible in Jammu Intracity");
     assert.ok(eligible.includes("e-auto"), "E-Auto must be eligible in Jammu Intracity");
     assert.ok(eligible.includes("e-rickshaw"), "E-Rickshaw must be eligible in Jammu Intracity");
     assert.ok(eligible.includes("taxi-sedan"), "Private Taxi (Sedan) must be eligible in Jammu Intracity");
-    assert.ok(eligible.includes("taxi-suv"), "Private Taxi (SUV) must be eligible in Jammu Intracity");
+    assert.ok(eligible.includes("taxi-suv"), "Premium Tourist Cab must be eligible in Jammu Intracity");
+    assert.ok(eligible.includes("taxi-maxi-base"), "Base Taxi / Maxi Cab must be eligible in Jammu Intracity");
+    assert.ok(eligible.includes("taxi-medium"), "Medium Tourist Cab must be eligible in Jammu Intracity");
+    assert.ok(eligible.includes("ac-coach"), "AC Coach must be eligible in Jammu Intracity");
     assert.ok(eligible.includes("force-traveler"), "Force Traveler must be eligible in Jammu Intracity");
-    assert.equal(eligible.length, 7, "Exactly 7 vehicles must be eligible in Jammu Intracity");
+    assert.equal(eligible.length, 10, "Exactly 10 vehicles must be eligible in Jammu Intracity");
 
     // Silently excluded vehicles
     assert.ok(!eligible.includes("shared-cab"), "Shared Cab must be silently excluded from Jammu Intracity");
@@ -51,14 +54,17 @@ describe("SAFAR Statutory Vehicle Operational Zones & Corridor Profiles", () => 
 
     const eligible = filterEligibleVehicles(mockVehicles, profile).map((v) => v.key);
 
-    // Eligible vehicles under truth table (6 vehicles)
+    // Eligible vehicles under truth table (9 vehicles)
     assert.ok(eligible.includes("auto"), "Auto Rickshaw must be eligible in Srinagar Intracity");
     assert.ok(eligible.includes("e-auto"), "E-Auto must be eligible in Srinagar Intracity");
     assert.ok(eligible.includes("e-rickshaw"), "E-Rickshaw must be eligible in Srinagar Intracity");
     assert.ok(eligible.includes("taxi-sedan"), "Private Taxi (Sedan) must be eligible in Srinagar Intracity");
-    assert.ok(eligible.includes("taxi-suv"), "Private Taxi (SUV) must be eligible in Srinagar Intracity");
+    assert.ok(eligible.includes("taxi-suv"), "Premium Tourist Cab must be eligible in Srinagar Intracity");
+    assert.ok(eligible.includes("taxi-maxi-base"), "Base Taxi / Maxi Cab must be eligible in Srinagar Intracity");
+    assert.ok(eligible.includes("taxi-medium"), "Medium Tourist Cab must be eligible in Srinagar Intracity");
+    assert.ok(eligible.includes("ac-coach"), "AC Coach must be eligible in Srinagar Intracity");
     assert.ok(eligible.includes("force-traveler"), "Force Traveler must be eligible in Srinagar Intracity");
-    assert.equal(eligible.length, 6, "Exactly 6 vehicles must be eligible in Srinagar Intracity");
+    assert.equal(eligible.length, 9, "Exactly 9 vehicles must be eligible in Srinagar Intracity");
 
     // Silently excluded vehicles
     assert.ok(!eligible.includes("vikram-tempo"), "Vikram must be silently excluded from Srinagar");
@@ -76,15 +82,18 @@ describe("SAFAR Statutory Vehicle Operational Zones & Corridor Profiles", () => 
 
     const eligible = filterEligibleVehicles(mockVehicles, profile).map((v) => v.key);
 
-    // Explicit assertion for all 7 eligible vehicles including force-traveler (Issue 3)
+    // Explicit assertion for all 10 eligible vehicles including force-traveler (Issue 3)
     assert.ok(eligible.includes("shared-cab"), "Shared Cab must be eligible in Kashmir Intercity");
     assert.ok(eligible.includes("mini-bus"), "Mini Bus must be eligible in Kashmir Intercity");
     assert.ok(eligible.includes("private-bus"), "Private Bus must be eligible in Kashmir Intercity");
     assert.ok(eligible.includes("tata-magic"), "Tata Magic must be eligible in Kashmir Intercity");
     assert.ok(eligible.includes("taxi-sedan"), "Standard Taxi must be eligible in Kashmir Intercity");
-    assert.ok(eligible.includes("taxi-suv"), "SUV Taxi must be eligible in Kashmir Intercity");
+    assert.ok(eligible.includes("taxi-suv"), "Premium Tourist Cab must be eligible in Kashmir Intercity");
+    assert.ok(eligible.includes("taxi-maxi-base"), "Base Taxi / Maxi Cab must be eligible in Kashmir Intercity");
+    assert.ok(eligible.includes("taxi-medium"), "Medium Tourist Cab must be eligible in Kashmir Intercity");
+    assert.ok(eligible.includes("ac-coach"), "AC Coach must be eligible in Kashmir Intercity");
     assert.ok(eligible.includes("force-traveler"), "Force Traveler must be eligible in Kashmir Intercity");
-    assert.equal(eligible.length, 7, "Exactly 7 vehicles must be eligible in Kashmir Intercity");
+    assert.equal(eligible.length, 10, "Exactly 10 vehicles must be eligible in Kashmir Intercity");
 
     // Silently excluded vehicles
     assert.ok(!eligible.includes("vikram-tempo"), "Vikram must be silently excluded from Kashmir Intercity");
@@ -146,15 +155,18 @@ describe("SAFAR Statutory Vehicle Operational Zones & Corridor Profiles", () => 
 
     const eligible = filterEligibleVehicles(mockVehicles, profile).map((v) => v.key);
 
-    // Eligible vehicles under truth table for cross-division intercity (7 vehicles)
+    // Eligible vehicles under truth table for cross-division intercity (10 vehicles)
     assert.ok(eligible.includes("shared-cab"), "Shared Cab (Sumo/Tavera) must be eligible on Jammu-Srinagar corridor");
     assert.ok(eligible.includes("mini-bus"), "Matador / Mini Bus must be eligible on Jammu-Srinagar corridor");
     assert.ok(eligible.includes("private-bus"), "Private Bus must be eligible on Jammu-Srinagar corridor");
     assert.ok(eligible.includes("tata-magic"), "Tata Magic must be eligible on Jammu-Srinagar corridor");
     assert.ok(eligible.includes("taxi-sedan"), "Private Taxi (Sedan) must be eligible on Jammu-Srinagar corridor");
-    assert.ok(eligible.includes("taxi-suv"), "Private Taxi (SUV) must be eligible on Jammu-Srinagar corridor");
+    assert.ok(eligible.includes("taxi-suv"), "Premium Tourist Cab must be eligible on Jammu-Srinagar corridor");
+    assert.ok(eligible.includes("taxi-maxi-base"), "Base Taxi / Maxi Cab must be eligible on Jammu-Srinagar corridor");
+    assert.ok(eligible.includes("taxi-medium"), "Medium Tourist Cab must be eligible on Jammu-Srinagar corridor");
+    assert.ok(eligible.includes("ac-coach"), "AC Coach must be eligible on Jammu-Srinagar corridor");
     assert.ok(eligible.includes("force-traveler"), "Force Traveler must be eligible on Jammu-Srinagar corridor");
-    assert.equal(eligible.length, 7, "Exactly 7 vehicle categories must be eligible on Jammu-Srinagar highway");
+    assert.equal(eligible.length, 10, "Exactly 10 vehicle categories must be eligible on Jammu-Srinagar highway");
 
     // Silently excluded vehicles (4 vehicles)
     assert.ok(!eligible.includes("vikram-tempo"), "Vikram must be excluded from Jammu-Srinagar corridor");

@@ -81,7 +81,10 @@
         "taxi-sedan",
         "taxi-suv",
         "force-traveler",
-        "vikram-tempo"
+        "vikram-tempo",
+        "taxi-maxi-base",
+        "taxi-medium",
+        "ac-coach"
       ],
       "additionalProperties": false,
       "properties": {
@@ -95,7 +98,10 @@
         "taxi-sedan": { "$ref": "#/definitions/tariffEntry" },
         "taxi-suv": { "$ref": "#/definitions/tariffEntry" },
         "force-traveler": { "$ref": "#/definitions/tariffEntry" },
-        "vikram-tempo": { "$ref": "#/definitions/tariffEntry" }
+        "vikram-tempo": { "$ref": "#/definitions/tariffEntry" },
+        "taxi-maxi-base": { "$ref": "#/definitions/tariffEntry" },
+        "taxi-medium": { "$ref": "#/definitions/tariffEntry" },
+        "ac-coach": { "$ref": "#/definitions/tariffEntry" }
       }
     }
   },
@@ -126,6 +132,7 @@
         "calculationType": {
           "type": "string",
           "enum": [
+            "PENDING",
             "PER_KM",
             "FIRST_KM_PLUS_SUBSEQUENT",
             "BASE_PLUS_PER_KM",
@@ -205,6 +212,11 @@
         }
       },
       "oneOf": [
+        {
+          "properties": {
+            "calculationType": { "const": "PENDING" }
+          }
+        },
         {
           "properties": {
             "calculationType": { "const": "PER_KM" }

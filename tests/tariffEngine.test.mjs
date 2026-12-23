@@ -25,7 +25,7 @@ test('Tariff Schedule Schema & Data Integrity', async (t) => {
     assert.equal(result.errors.length, 0);
   });
 
-  await t.test('All 11 canonical vehicles are present and default to needs_review until PDF verified', () => {
+  await t.test('All 14 canonical vehicles are present and default to needs_review until PDF verified', () => {
     const expected = [
       'e-rickshaw',
       'e-auto',
@@ -36,6 +36,9 @@ test('Tariff Schedule Schema & Data Integrity', async (t) => {
       'shared-cab',
       'taxi-sedan',
       'taxi-suv',
+      'taxi-maxi-base',
+      'taxi-medium',
+      'ac-coach',
       'force-traveler',
       'vikram-tempo'
     ];
@@ -51,9 +54,9 @@ test('Tariff Schedule Schema & Data Integrity', async (t) => {
     assert.equal(countVerifiedTariffs(canonicalTariffs.tariffs), 0);
   });
 
-  await t.test('Reconciliation sheet covers all 11 canonical categories cleanly', () => {
+  await t.test('Reconciliation sheet covers all 14 canonical categories cleanly', () => {
     const sheet = getVehicleReconciliationSheet(canonicalTariffs.tariffs);
-    assert.equal(sheet.length, 11);
+    assert.equal(sheet.length, 14);
     for (const row of sheet) {
       assert.equal(row.publicStatus, 'needs_review');
       assert.ok(row.legalCategory.length > 0);
@@ -86,6 +89,15 @@ test('Tariff Schedule Schema & Data Integrity', async (t) => {
     const res = validateTariffSchedule(incomplete);
     assert.equal(res.isValid, false);
     assert.ok(res.errors.some((e) => e.includes('missing entry for vehicle: taxi-suv')));
+  });
+
+  await t.test('Validator rejects PENDING entries marked as verified', () => {
+    const invalidPending = structuredClone(canonicalTariffs);
+    invalidPending.tariffs['taxi-medium'].verificationStatus = 'verified';
+
+    const res = validateTariffSchedule(invalidPending);
+    assert.equal(res.isValid, false);
+    assert.ok(res.errors.some((e) => e.includes('cannot be verified without a rate model')));
   });
 });
 

@@ -1,7 +1,7 @@
 // @ts-check
 /**
  * SAFAR — J&K Passenger Fare-Information & Route-Reference Guide
- * Canonical 11-Vehicle Reconciliation Registry.
+ * Canonical 14-Vehicle Reconciliation Registry.
  * Holds category IDs, service models, operational zones, and verification status provenance.
  */
 
@@ -152,8 +152,8 @@ export const VEHICLE_REGISTRY = {
   },
   'taxi-suv': {
     id: 'taxi-suv',
-    name: 'Premium Tourist Taxi (SUV)',
-    legalCategory: 'Maxi-Cab Tourist SUV Contract Carriage (pending S.O. 126 PDF & STA schedule)',
+    name: 'Premium Tourist Cab (Innova / Fortuner)',
+    legalCategory: 'Premium Tourist Cab Contract Carriage (Innova / Fortuner; pending S.O. 126 PDF & STA schedule)',
     serviceModel: 'contract_carriage',
     chargeBasis: 'whole_vehicle',
     category: 'intercity',
@@ -166,7 +166,64 @@ export const VEHICLE_REGISTRY = {
     },
     provenance: {
       ...PENDING_PROVENANCE,
-      notes: 'Canonical ID taxi-suv reconciled from legacy suv-taxi alias.'
+      notes: 'Canonical ID taxi-suv reconciled from legacy suv-taxi alias; Scorpio moved to taxi-medium.'
+    }
+  },
+  'taxi-maxi-base': {
+    id: 'taxi-maxi-base',
+    name: 'Base Taxi / Maxi Cab (Sumo, Bolero, Winger)',
+    legalCategory: 'Base Taxi / Maxi Cab Hire (Sumo, Bolero, Winger; pending S.O. 126 PDF)',
+    serviceModel: 'contract_carriage',
+    chargeBasis: 'whole_vehicle',
+    category: 'intercity',
+    capacity: 8,
+    regulatoryTariffClassId: 'MAXI_CAB_BASE',
+    operationalZone: {
+      maxDistanceKm: 500,
+      divisions: ['Kashmir', 'Jammu', 'both'],
+      terrainSuitability: ['plain', 'hilly']
+    },
+    provenance: {
+      ...PENDING_PROVENANCE,
+      notes: 'Added as canonical category #12 with no rates until S.O. 126 PDF is verified.'
+    }
+  },
+  'taxi-medium': {
+    id: 'taxi-medium',
+    name: 'Medium Tourist Cab (Tavera, Scorpio, Xylo)',
+    legalCategory: 'Medium Tourist Cab Contract Carriage (Tavera, Scorpio, Xylo; pending S.O. 126 PDF)',
+    serviceModel: 'contract_carriage',
+    chargeBasis: 'whole_vehicle',
+    category: 'intercity',
+    capacity: 7,
+    regulatoryTariffClassId: 'MAXI_CAB_MEDIUM_TOURIST',
+    operationalZone: {
+      maxDistanceKm: 500,
+      divisions: ['Kashmir', 'Jammu', 'both'],
+      terrainSuitability: ['plain', 'hilly']
+    },
+    provenance: {
+      ...PENDING_PROVENANCE,
+      notes: 'Added as canonical category #13 with no rates until S.O. 126 PDF is verified.'
+    }
+  },
+  'ac-coach': {
+    id: 'ac-coach',
+    name: 'AC Coach',
+    legalCategory: 'Air-Conditioned Coach (service model to be confirmed in S.O. 126 PDF)',
+    serviceModel: 'other',
+    chargeBasis: 'per_passenger',
+    category: 'regional',
+    capacity: 40,
+    regulatoryTariffClassId: 'AC_COACH',
+    operationalZone: {
+      maxDistanceKm: 500,
+      divisions: ['Kashmir', 'Jammu', 'both'],
+      terrainSuitability: ['plain', 'hilly']
+    },
+    provenance: {
+      ...PENDING_PROVENANCE,
+      notes: 'Added as canonical category #14 with no rates until S.O. 126 PDF is verified.'
     }
   },
   'force-traveler': {
@@ -227,7 +284,7 @@ export function getVehicleById(id) {
 }
 
 /**
- * Builds a structured 11-category reconciliation matrix combining registry metadata
+ * Builds a structured 14-category reconciliation matrix combining registry metadata
  * and live tariff schedule status.
  *
  * @param {Record<string, import('../types/transit').TariffEntry> | null | undefined} tariffs

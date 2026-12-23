@@ -14,7 +14,10 @@ export type VehicleId =
   | 'taxi-sedan'
   | 'taxi-suv'
   | 'force-traveler'
-  | 'vikram-tempo';
+  | 'vikram-tempo'
+  | 'taxi-maxi-base'
+  | 'taxi-medium'
+  | 'ac-coach';
 
 export type RegulatoryTariffClassId =
   | 'ELECTRIC_FEEDER_FIXED'
@@ -26,7 +29,8 @@ export type RegulatoryTariffClassId =
   | 'MAXI_CAB_BASE'
   | 'MOTOR_CAB_BASE'
   | 'MAXI_CAB_MEDIUM_TOURIST'
-  | 'MAXI_CAB_PREMIUM_TOURIST';
+  | 'MAXI_CAB_PREMIUM_TOURIST'
+  | 'AC_COACH';
 
 export type VerificationStatus =
   | 'draft'
@@ -93,6 +97,7 @@ export type StatutoryTerrainRegion =
 export type TerrainType = 'plain' | 'hilly';
 
 export type FareCalculation =
+  | { calculationType: 'PENDING' }
   | { calculationType: 'PER_KM'; perKm: number }
   | { calculationType: 'FIRST_KM_PLUS_SUBSEQUENT'; firstKm: number; subsequentKm: number }
   | { calculationType: 'BASE_PLUS_PER_KM'; baseFare: number; perKm: number }

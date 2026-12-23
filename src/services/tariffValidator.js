@@ -16,7 +16,10 @@ export const CANONICAL_VEHICLES = [
   'taxi-sedan',
   'taxi-suv',
   'force-traveler',
-  'vikram-tempo'
+  'vikram-tempo',
+  'taxi-maxi-base',
+  'taxi-medium',
+  'ac-coach'
 ];
 
 const REQUIRED_TERRAIN_REGIONS = [
@@ -409,6 +412,12 @@ export function validateTariffSchedule(payload) {
 
     // Discriminated calculation model check
     switch (tariff.calculationType) {
+      case 'PENDING':
+        if (tariff.verificationStatus === 'verified') {
+          errors.push(`tariffs.${vId} cannot be verified without a rate model`);
+        }
+        break;
+
       case 'PER_KM':
         if (typeof tariff.perKm !== 'number' || tariff.perKm <= 0) {
           errors.push(`tariffs.${vId} (PER_KM) requires positive perKm`);

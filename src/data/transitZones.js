@@ -4,7 +4,7 @@
  * Canonical Data Layer for Jammu & Kashmir Transit Network
  */
 
-// 1. Vehicle-Zone Truth Table (All 11 Categories)
+// 1. Vehicle-Zone Truth Table (All 14 Categories)
 export const VEHICLE_OPERATIONAL_ZONES = {
   "vikram-tempo": {
     id: "vikram-tempo",
@@ -98,7 +98,34 @@ export const VEHICLE_OPERATIONAL_ZONES = {
   },
   "taxi-suv": {
     id: "taxi-suv",
-    name: "Premium Tourist Taxi (SUV)",
+    name: "Premium Tourist Cab (Innova / Fortuner)",
+    operationalZone: {
+      region: ["jammu", "kashmir", "both"],
+      routeType: ["intercity", "intracity", "both"],
+      districts: ["all"]
+    }
+  },
+  "taxi-maxi-base": {
+    id: "taxi-maxi-base",
+    name: "Base Taxi / Maxi Cab (Sumo, Bolero, Winger)",
+    operationalZone: {
+      region: ["jammu", "kashmir", "both"],
+      routeType: ["intercity", "intracity", "both"],
+      districts: ["all"]
+    }
+  },
+  "taxi-medium": {
+    id: "taxi-medium",
+    name: "Medium Tourist Cab (Tavera, Scorpio, Xylo)",
+    operationalZone: {
+      region: ["jammu", "kashmir", "both"],
+      routeType: ["intercity", "intracity", "both"],
+      districts: ["all"]
+    }
+  },
+  "ac-coach": {
+    id: "ac-coach",
+    name: "AC Coach",
     operationalZone: {
       region: ["jammu", "kashmir", "both"],
       routeType: ["intercity", "intracity", "both"],
