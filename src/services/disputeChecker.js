@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * SAFAR — Non-Accusatory Fare Comparison & Grievance Draft Helper
  * Never declares a driver guilty, never accuses of extortion or a legal violation,

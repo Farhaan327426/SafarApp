@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * SAFAR — React Hook for Tariff Synchronization
  * Subscribes to the external store via useSyncExternalStore.

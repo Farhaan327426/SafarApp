@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * SAFAR — Central Feature Flags Configuration
  * Controls first-release visibility of secondary/deferred capabilities.

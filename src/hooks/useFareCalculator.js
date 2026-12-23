@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * SAFAR — Statutory Fare Calculator Hook
  * Integrates verified statutory fareEngine with route viability and commuter price modes.

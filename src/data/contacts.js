@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * SAFAR — Source-Verified Passenger & Road Assistance Directory
  * Every active contact includes its responsible organisation, purpose, scope limitations,

@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * SAFAR — Offline & Network Status Banner
  * Renders honest network connectivity and tariff cache freshness notices.

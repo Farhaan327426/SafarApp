@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * SAFAR — Pure Statutory Fare Engine
  * Evaluates machine-readable statutory fare models using integer-paise arithmetic

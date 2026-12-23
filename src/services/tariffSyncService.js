@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * SAFAR — Tariff Synchronization Service
  * External Store with synchronous Promise deduplication, offline cache fallback,

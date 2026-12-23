@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * SAFAR — J&K Passenger Fare-Information & Route-Reference Guide
  * Canonical 11-Vehicle Reconciliation Registry.

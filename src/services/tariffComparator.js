@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * SAFAR — Tariff Schedule Comparator
  * Compares two tariff schedules, resolves statutory precedence, and computes fare deltas.

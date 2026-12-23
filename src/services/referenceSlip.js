@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * SAFAR — Fare Reference Slip Payload Builder
  * Generates a deterministic, privacy-minimized offline journey reference record.

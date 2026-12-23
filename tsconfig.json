@@ -6,7 +6,9 @@
     "lib": ["ES2022", "DOM", "DOM.Iterable"],
     "skipLibCheck": true,
     "moduleResolution": "bundler",
-    "allowImportingTsExtensions": false,
+    "allowImportingTsExtensions": true,
+    "erasableSyntaxOnly": true,
+    "verbatimModuleSyntax": true,
     "resolveJsonModule": true,
     "isolatedModules": true,
     "noEmit": true,
@@ -16,14 +18,7 @@
     "noUnusedParameters": false,
     "noFallthroughCasesInSwitch": true,
     "allowJs": true,
-    "checkJs": true
+    "checkJs": false
   },
-  "include": [
-    "src/types/**/*",
-    "src/services/**/*",
-    "src/data/vehicleRegistry.js",
-    "src/hooks/**/*",
-    "src/components/OfflineStatusBanner.js",
-    "public/data/**/*"
-  ]
+  "include": ["src"]
 }

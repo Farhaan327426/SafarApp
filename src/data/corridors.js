@@ -1,8 +1,13 @@
+// @ts-check
 import corridorsData from '../../public/data/corridors.json' with { type: 'json' };
 
 export const corridors = corridorsData;
 export const JK_CORRIDORS = corridorsData;
 
+/**
+ * Filters reference corridors by id, name, or stage stop name.
+ * @param {string} [query]
+ */
 export function searchCorridors(query) {
   if (!query || !query.trim()) return corridors;
   const q = query.toLowerCase().trim();

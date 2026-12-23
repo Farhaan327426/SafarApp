@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * SAFAR — Tariff Schedule Validator & Runtime Verification Guard
  * Validates incoming tariff payloads against strict statutory schema, provenance fields,
