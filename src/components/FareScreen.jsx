@@ -4,38 +4,12 @@ import FareComparisonPanel from "./FareComparisonPanel.jsx";
 import VehicleIllustration from "./VehicleIllustration.jsx";
 
 const field =
-  "w-full min-h-12 rounded-lg border border-[#748a80] bg-white px-3 text-base text-safar-darker focus:outline-none focus-visible:ring-2 focus-visible:ring-safar-dark";
+  "w-full min-h-12 rounded-lg border border-safar-borderStrong bg-white px-3 text-base text-safar-darker focus:outline-none focus-visible:ring-2 focus-visible:ring-safar-dark";
 const button =
   "min-h-11 rounded-lg px-4 text-sm font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-safar-dark";
 
-export default function FareScreen({
-  from, to, distance, setDistance, handleFromChange, handleToChange, handleSwap,
-  popularLocations, chosenVehicle, eligibleVehicles, setVehicle, getVehicleQuote,
-  currentRouteProfile, userRegionOverride, setUserRegionOverride, contextAlerts,
-  fareParts, displayFare, fareState, priceMode, setPriceMode, handleShare,
-  setShowConductorSlip, hasRoute, matchedCorridor, showToast,
-}) {
-  const verified = fareState === "FARE_AVAILABLE" && displayFare !== null;
-  const isRouteDistanceVerified =
-    Boolean(matchedCorridor?.verified) &&
-    Number(distance) === matchedCorridor.roadNetworkDistance;
-  const isTariffWholeVehicle = fareParts?.provenance?.chargeBasis === "whole_vehicle";
-
-  const status = !hasRoute
-    ? "Choose where you board and where you get off."
-    : fareState === "RESTRICTED"
-    ? "This vehicle type is not listed for this route."
-    : fareState === "ROUTE_UNRESOLVED"
-    ? "Enter the road distance to continue."
-    : "Fare not yet verified.";
-
-  const advisories = [
-    contextAlerts.isWinterClosure && "This pass can close in snow. Confirm it is open before travel.",
-    contextAlerts.isBatamalooNorthRedirect && "Northbound services may leave from Parimpora. Confirm locally.",
-    contextAlerts.isFrontier && "Border-area travel may need ID and has timing restrictions.",
-  ].filter(Boolean);
-
-  const place = (label, value, onChange) => (
+function PlaceField({ label, value, onChange }) {
+  return (
     <label className="block text-sm font-semibold text-safar-darker">
       {label}
       <input
@@ -47,6 +21,39 @@ export default function FareScreen({
       />
     </label>
   );
+}
+
+export default function FareScreen({
+  from, to, distance, setDistance, handleFromChange, handleToChange, handleSwap,
+  popularLocations, chosenVehicle, eligibleVehicles, setVehicle, getVehicleQuote,
+  currentRouteProfile, userRegionOverride, setUserRegionOverride, contextAlerts,
+  fareParts, displayFare, fareState, priceMode, setPriceMode, handleShare,
+  setShowConductorSlip, hasRoute, matchedCorridor, showToast,
+}) {
+  const provenance = fareParts?.provenance ?? null;
+  const verified =
+    fareState === "FARE_AVAILABLE" && displayFare !== null && Boolean(provenance);
+  const isRouteDistanceVerified =
+    Boolean(matchedCorridor?.verified) &&
+    Number(distance) === matchedCorridor.roadNetworkDistance;
+  const isTariffWholeVehicle = provenance?.chargeBasis === "whole_vehicle";
+
+  const status = !hasRoute
+    ? "Choose where you board and where you get off."
+    : fareState === "RESTRICTED"
+    ? "This vehicle type is not listed for this route."
+    : fareState === "ROUTE_UNRESOLVED"
+    ? "Enter the road distance to continue."
+    : "Fare not yet verified.";
+
+  const advisories = [
+    contextAlerts?.isWinterClosure &&
+      "This pass can close in snow. Confirm it is open before travel.",
+    contextAlerts?.isBatamalooNorthRedirect &&
+      "Northbound services may leave from Parimpora. Confirm locally.",
+    contextAlerts?.isFrontier &&
+      "Border-area travel may need ID and has timing restrictions.",
+  ].filter(Boolean);
 
   return (
     <div className="mx-auto grid max-w-4xl items-start gap-6 md:grid-cols-[1fr_20rem]">
@@ -57,13 +64,13 @@ export default function FareScreen({
               <option key={l} value={l} />
             ))}
           </datalist>
-          {place("From", from, handleFromChange)}
-          {place("To", to, handleToChange)}
+          <PlaceField label="From" value={from} onChange={handleFromChange} />
+          <PlaceField label="To" value={to} onChange={handleToChange} />
           <div className="flex gap-2">
             <button
               type="button"
               onClick={handleSwap}
-              className={`${button} flex items-center gap-2 border border-[#748a80]`}
+              className={`${button} flex items-center gap-2 border border-safar-borderStrong`}
             >
               <ArrowDownUp size={16} aria-hidden="true" /> Swap
             </button>
@@ -73,6 +80,7 @@ export default function FareScreen({
               onClick={() => {
                 handleFromChange("");
                 handleToChange("");
+                setDistance("");
               }}
             >
               Clear
@@ -119,10 +127,10 @@ export default function FareScreen({
           {eligibleVehicles.length === 0 && (
             <p className="text-sm">No listed vehicle serves this route.</p>
           )}
-          <div className="divide-y divide-safar-border overflow-hidden rounded-lg border border-[#748a80] bg-white">
+          <div className="divide-y divide-safar-border overflow-hidden rounded-lg border border-safar-borderStrong bg-white">
             {eligibleVehicles.map((v) => {
               const fare = hasRoute ? getVehicleQuote(v)?.displayFare : null;
-              const selected = chosenVehicle.key === v.key;
+              const selected = chosenVehicle?.key === v.key;
               return (
                 <label
                   key={v.key}
@@ -163,10 +171,9 @@ export default function FareScreen({
               <p className="mt-2 text-5xl font-bold tabular-nums">
                 ₹{displayFare.toLocaleString("en-IN")}
               </p>
-              <p className="mt-1 text-sm">{fareParts.chargeBasisLabel}</p>
+              <p className="mt-1 text-sm">{fareParts?.chargeBasisLabel}</p>
               <p className="mt-3 text-sm">
-                Source: {fareParts.provenance.notificationNumber},{" "}
-                {fareParts.provenance.notificationDate}
+                Source: {provenance.notificationNumber}, {provenance.notificationDate}
               </p>
             </>
           ) : (
@@ -192,7 +199,7 @@ export default function FareScreen({
               >
                 <Share2 size={16} aria-hidden="true" /> Share
               </button>
-              {fareParts.isViable && (
+              {fareParts?.isViable && (
                 <button
                   type="button"
                   onClick={() => setShowConductorSlip(true)}
@@ -219,7 +226,7 @@ export default function FareScreen({
             Asked to pay a different amount?
           </summary>
           <FareComparisonPanel
-            key={`${chosenVehicle.key}-${priceMode}`}
+            key={`${chosenVehicle?.key ?? "none"}-${priceMode}`}
             chosenVehicle={chosenVehicle}
             from={from}
             to={to}

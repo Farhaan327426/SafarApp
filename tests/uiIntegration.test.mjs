@@ -343,7 +343,7 @@ test('P0 Compliance — Contacts, Dispute Comparison, and Reference Slip', async
       'FareScreen must invalidate verified corridor status when distance is edited'
     );
     assert.ok(
-      fareScreenSource.includes('fareParts?.provenance?.chargeBasis === "whole_vehicle"'),
+      fareScreenSource.includes('provenance?.chargeBasis === "whole_vehicle"'),
       'FareScreen whole-vehicle toggle must check tariff chargeBasis'
     );
     assert.ok(fareScreenSource.includes('aria-live="polite"'), 'FareScreen fare card must be aria-live');
