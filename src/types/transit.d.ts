@@ -35,6 +35,40 @@ export type VerificationStatus =
   | 'rejected'
   | 'needs_review';
 
+export type PublicationStatus =
+  | 'DRAFT'
+  | 'SOURCE_FOUND'
+  | 'TRANSCRIBED'
+  | 'INDEPENDENTLY_VERIFIED'
+  | 'PUBLISHED';
+
+export type RoundingMode =
+  | 'NONE'
+  | 'CEIL_TO_NEXT_KM'
+  | 'FLOOR'
+  | 'NEAREST_RUPEE'
+  | 'CEIL_TO_RUPEE'
+  | 'NEAREST_MULTIPLE';
+
+export interface LegalOrderRecord {
+  orderId: string;
+  officialNumber: string;
+  title: string;
+  issuedAt: string | null;
+  effectiveFrom: string | null;
+  effectiveTo: string | null;
+  jurisdiction: { type: 'ut' | 'division' | 'district' | 'route'; code: string };
+  appliesTo: string[];
+  amends: string[];
+  supersedes: string[];
+  sourceUrl: string | null;
+  sourceFileHash: string | null;
+  reviewStatus: 'pending' | 'transcribed' | 'legally_reviewed';
+  reviewedBy: string | null;
+  reviewedAt: string | null;
+  notes?: string;
+}
+
 export type ServiceModel =
   | 'stage_carriage'
   | 'contract_carriage'

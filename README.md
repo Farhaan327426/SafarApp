@@ -1,64 +1,57 @@
-# SafarApp — J&K Smart Transit & Statutory Fare Guide
+# SAFAR — Independent J&K Fare & Route Reference
 
-An offline-first, client-side progressive web application providing statutory passenger transport fares under Government of Jammu & Kashmir Transport Department notifications (**S.O. 126** dated 29 April 2026 and **SRO-97** baseline).
+> **Independent civic project:** SAFAR is not affiliated with or operated by the Government of Jammu and Kashmir. Fare information is published only after independent verification against official Gazette notifications and schedules.
 
----
+**Current status:** Fare verification framework under development. **Unverified records are withheld from passenger-facing results.**
 
-## 🚀 Key Features
-
-1. **Statutory Tariff Engine**
-   - Official fares under S.O. 126 / SRO-97 across all commercial passenger vehicle categories (Buses, Medium/Mini Buses, Shared Taxis, Petrol Autos, E-Rickshaws, E-Autos, and Tourist Cabs).
-   - Authoritative terrain rates (`kashmir-plain`, `kashmir-hill`, `jammu-plain`, `jammu-hill`).
-   - High-precision rounding and non-manufacturing statutory safeguards.
-
-2. **Offline-First Synchronization**
-   - Serialized background tariff synchronization (`useTariffSync` + `TariffSyncService`).
-   - Strict ETag checking, payload schema validation (`tariffs.schema.json`), and localStorage fallback caching.
-   - Commuter offline status banner with freshness indicator, offline warning, and manual retry.
-
-3. **Stage-by-Stage Transit Corridors**
-   - Canonical regional corridors across Srinagar, Jammu, and national highway routes.
-   - Bidirectional stage lookups with verified statutory stage fares.
-
-4. **Commuter QR Pass Generator**
-   - Conductor pass generator with cryptographically structured, sorted-key base64 QR payload for offline verification.
+| Coverage Metric | Current Status |
+|---|---|
+| Verified vehicle tariffs | **0 / 11** (`needs_review` — awaiting official S.O. 126 PDF & implementing schedules) |
+| Verified priority corridors | **0 / 8** (`distanceSource: "unverified_placeholder"`) |
+| Offline app-shell PWA | **Not yet implemented** (no Service Worker or `manifest.webmanifest` yet; only `localStorage` tariff caching exists) |
+| Grievance directory | Emergency (`112`, `108`, `181`), NHAI (`1033`), JKRTC (`9149473175` / portal); district RTO/ARTO & Traffic Police pending verification |
 
 ---
 
-## 🛠️ Tech Stack
+## Scope & Product Positioning
 
-- **Framework**: React 18 + Vite
-- **Styling**: Tailwind CSS + Vanilla CSS tokens
-- **Icons**: Lucide React
-- **QR**: `qrcode`
-- **Typing**: TypeScript type declarations (`src/types/transit.d.ts`)
-- **Testing**: Node.js native test runner (`node --test`)
+SAFAR focuses on the passenger fare-transparency gap for unpartnered commercial transport across Jammu & Kashmir (Sumos, Matadors, Tata Magic, Vikram Tempos, autos, e-autos, e-rickshaws, and private taxis). It does **not** provide live GPS tracking, crowd status, ticketing, or payment processing.
 
----
+## Evidence & Review Methodology
 
-## 💻 Development & Testing
+1. Every legal order must be recorded in [public/data/legal-orders.json](public/data/legal-orders.json) with its Gazette number, issue date, effective window, supersession chain, official HTTPS source URL, and SHA-256 document hash.
+2. Tariffs in [public/data/tariffs.json](public/data/tariffs.json) remain `needs_review` until independently verified against the source PDF.
+3. Corridors in [public/data/corridors.json](public/data/corridors.json) remain `verified: false` until distances and stage tables are verified.
+4. Runtime guards (`verifyTariffEntry`, `calculateStatutoryFare`, `calculateFareQuote`) fail closed and withhold numeric fares unless `verificationStatus === "verified"`, provenance is complete, and the effective window (IST `+05:30`) matches.
 
-### 1. Install Dependencies
+## Current Features
+
+- **Fail-closed fare checker (`FareScreen`)** — single responsive From → To → Vehicle → Fare flow that shows *"Fare not yet verified."* instead of guessing.
+- **Non-accusatory fare comparison (`FareComparisonPanel`)** — compares an entered amount against a verified benchmark without making legal findings, and builds an editable, privacy-minimized external message draft (*SAFAR does not submit complaints*).
+- **SAFAR Fare Reference Slip (`ConductorSlipModal`)** — personal offline QR journey record explicitly labelled **Not a Government-Issued Ticket**.
+- **Source-verified contact directory (`src/data/contacts.js`)** — separates emergency, NHAI (`1033`), and JKRTC (`9149473175`) enquiries with scope limitations and official links.
+
+## Security Model & Limitations
+
+- `sourceFileHash` identifies the original Gazette PDF (verified in the publishing pipeline, not in the browser).
+- Synced JSON tariff protection currently enforces schema validation, `CURRENT_SUPERSEDES` precedence, and per-vehicle revocation rules — **detached asymmetric payload signing (e.g. Ed25519) is planned and not yet implemented**.
+- `public/data/tariffs.json` does not yet model stage slabs, waiting charges, night surcharges, or luggage charges; explicit rounding rules must be confirmed against the official PDF before enabling any tariff.
+- Advisories are currently static reference rules, not live road-status assurance.
+- Self-hosted Urdu/Kashmiri font file (`public/fonts/NotoNastaliqUrdu-Regular.woff2`) is not yet bundled.
+
+## Corrections & Updates
+
+To report an erroneous rate, outdated notification, or missing corridor source, open an issue in this repository with the official Gazette/order reference, page/clause number, and date.
+
+## Development & Verification
+
+Requires **Node.js `24.x`**.
+
 ```bash
-npm install
+npm ci
+npm run typecheck   # tsc --noEmit && tsc -p tsconfig.tests.json --noEmit
+npm test            # Node native test runner (node --test)
+npm run build       # Vite production build -> dist/
 ```
 
-### 2. Run Locally
-```bash
-npm run dev
-```
-
-### 3. Typecheck
-```bash
-npm run typecheck
-```
-
-### 4. Run Test Suite
-```bash
-npm test
-```
-
-### 5. Production Build
-```bash
-npm run build
-```
+Tech stack: React 18, Vite 6, Tailwind CSS 3, Lucide React, `qrcode`, TypeScript 7 (`// @ts-check` on core JS modules), `node --test`.

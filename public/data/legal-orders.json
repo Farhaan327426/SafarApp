@@ -1,0 +1,69 @@
+{
+  "schemaVersion": "1.0.0",
+  "description": "Legal-order register template for J&K commercial passenger fare notifications. Do not populate numeric rates or mark orders verified without inspecting the official Gazette PDF and completing two-person review.",
+  "orders": [
+    {
+      "orderId": "jk-so-126-2026",
+      "officialNumber": "S.O. 126",
+      "title": "Revision of Maximum Chargeable Fare for Commercial Passenger Vehicles in J&K",
+      "issuedAt": "2026-04-29",
+      "effectiveFrom": null,
+      "effectiveTo": null,
+      "jurisdiction": {
+        "type": "ut",
+        "code": "JK"
+      },
+      "appliesTo": [],
+      "amends": [],
+      "supersedes": [],
+      "sourceUrl": "https://law.jk.gov.in/LnJNotSRO_SO.php",
+      "sourceFileHash": null,
+      "reviewStatus": "pending",
+      "reviewedBy": null,
+      "reviewedAt": null,
+      "notes": "Index entry confirmed; official Gazette PDF and implementing Transport Commissioner / STA schedules still pending inspection."
+    },
+    {
+      "orderId": "jk-so-97-2021",
+      "officialNumber": "S.O. 97",
+      "title": "Direction to STA to fix maximum chargeable fares (19% hike over SRO-341)",
+      "issuedAt": "2021-03-19",
+      "effectiveFrom": null,
+      "effectiveTo": null,
+      "jurisdiction": {
+        "type": "ut",
+        "code": "JK"
+      },
+      "appliesTo": [],
+      "amends": ["jk-sro-341"],
+      "supersedes": [],
+      "sourceUrl": "https://rgp.jk.gov.in/pdf/SRO/SO-2021/S.%20O.%20%2097%202021%20PDF.pdf",
+      "sourceFileHash": null,
+      "reviewStatus": "pending",
+      "reviewedBy": null,
+      "reviewedAt": null,
+      "notes": "Percentage-hike direction over SRO-341, not a standalone complete rate table. Confirm whether superseded by S.O. 126 or a later 2026 order."
+    },
+    {
+      "orderId": "jk-sro-341",
+      "officialNumber": "SRO-341",
+      "title": "Base passenger fare notification (pending official PDF)",
+      "issuedAt": null,
+      "effectiveFrom": null,
+      "effectiveTo": null,
+      "jurisdiction": {
+        "type": "ut",
+        "code": "JK"
+      },
+      "appliesTo": [],
+      "amends": [],
+      "supersedes": [],
+      "sourceUrl": null,
+      "sourceFileHash": null,
+      "reviewStatus": "pending",
+      "reviewedBy": null,
+      "reviewedAt": null,
+      "notes": "Full official PDF required before deriving any formula from percentage-hike orders."
+    }
+  ]
+}

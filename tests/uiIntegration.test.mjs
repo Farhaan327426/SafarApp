@@ -348,4 +348,25 @@ test('P0 Compliance — Contacts, Dispute Comparison, and Reference Slip', async
     );
     assert.ok(fareScreenSource.includes('aria-live="polite"'), 'FareScreen fare card must be aria-live');
   });
+
+  await t.test('72-hour release hygiene: admin hidden, independent disclosure present, legal-orders pending', () => {
+    const readme = readFileSync(new URL('../README.md', import.meta.url), 'utf-8');
+    const appSource = readFileSync(new URL('../src/App.jsx', import.meta.url), 'utf-8');
+    const flagsSource = readFileSync(new URL('../src/services/featureFlags.js', import.meta.url), 'utf-8');
+    const legalOrders = JSON.parse(
+      readFileSync(new URL('../public/data/legal-orders.json', import.meta.url), 'utf-8')
+    );
+
+    assert.ok(/independent civic project/i.test(readme), 'README must disclose independent civic project');
+    assert.ok(!readme.includes('Official fares under S.O. 126'), 'README must not overclaim official fares');
+    assert.ok(
+      appSource.includes('SAFAR is an independent civic project. It is not operated by the Government of Jammu and Kashmir.'),
+      'Footer must carry independent civic project disclosure'
+    );
+    assert.ok(flagsSource.includes('adminReconciliation: false'), 'Admin reconciliation must be off by default');
+    assert.ok(Array.isArray(legalOrders.orders) && legalOrders.orders.length >= 3, 'Legal-order register must list pending orders');
+    for (const order of legalOrders.orders) {
+      assert.equal(order.reviewStatus, 'pending', `${order.orderId} must remain pending until PDF review`);
+    }
+  });
 });

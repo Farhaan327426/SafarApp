@@ -1180,7 +1180,9 @@ export default function App() {
               ...(isFeatureEnabled("sampleRecentEstimates")
                 ? [{ label: "Sample routes", icon: Clock3 }]
                 : []),
-              { label: "Tariff reconciliation", icon: FileText },
+              ...(isFeatureEnabled("adminReconciliation")
+                ? [{ label: "Tariff reconciliation", icon: FileText }]
+                : []),
             ].map((item) => {
               const Icon = item.icon;
               const active = activeNav === item.label;
@@ -1259,7 +1261,9 @@ export default function App() {
                 ...(isFeatureEnabled("sampleRecentEstimates")
                   ? [{ label: "Sample routes", icon: Clock3, desc: "Sample route — not live data" }]
                   : []),
-                { label: "Tariff reconciliation", icon: FileText, desc: "11-category source status" },
+                ...(isFeatureEnabled("adminReconciliation")
+                  ? [{ label: "Tariff reconciliation", icon: FileText, desc: "Admin source status" }]
+                  : []),
               ].map((item) => {
                 const Icon = item.icon;
                 const active = activeNav === item.label;
@@ -1319,6 +1323,8 @@ export default function App() {
             setShowConductorSlip={setShowConductorSlip}
             hasRoute={hasRoute}
             matchedCorridor={matchedCorridor}
+            corridors={corridorsData}
+            loadRoute={loadRoute}
             showToast={showToast}
           />
         )}
@@ -1359,7 +1365,7 @@ export default function App() {
           </div>
         )}
 
-        {activeNav === "Tariff reconciliation" && (
+        {activeNav === "Tariff reconciliation" && isFeatureEnabled("adminReconciliation") && (
           <div className="bg-[#fbfcf8] border border-[#dce5dc] rounded-3xl p-6 sm:p-8 shadow-sm">
             <div className="pb-4 border-b border-[#e5ece3]">
               <h2 className="text-xl font-extrabold text-[#234b4c]">
@@ -1419,16 +1425,21 @@ export default function App() {
 
       {/* Footer */}
       <footer className="border-t border-[#dce5dc] bg-[#fbfcf8] mt-12 py-6 px-4 sm:px-6 lg:px-8 text-xs text-[#4a6d65]">
-        <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3">
-          <div className="flex items-center gap-2">
-            <Compass size={15} className="text-[#234b4c]" />
-            <span className="font-bold text-[#234b4c]">SAFAR</span>
-            <span dir="rtl" lang="ur" className="font-semibold text-[#4a6d65]">منزل سے بہتر ہے سفر</span>
+        <div className="max-w-7xl mx-auto space-y-3">
+          <div className="flex flex-col sm:flex-row items-center justify-between gap-3">
+            <div className="flex items-center gap-2">
+              <Compass size={15} className="text-[#234b4c]" />
+              <span className="font-bold text-[#234b4c]">SAFAR</span>
+              <span dir="rtl" lang="ur" className="font-semibold text-[#4a6d65]">منزل سے بہتر ہے سفر</span>
+            </div>
+            <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#edf5ee] border border-[#d2e4d4] text-[#426a54] font-semibold text-[11px]">
+              <ShieldCheck size={13} className="text-[#426a54]" />
+              <span>J&amp;K Passenger Fare &amp; Route Reference ({verifiedTariffCount}/11 Verified)</span>
+            </div>
           </div>
-          <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#edf5ee] border border-[#d2e4d4] text-[#426a54] font-semibold text-[11px]">
-            <ShieldCheck size={13} className="text-[#426a54]" />
-            <span>J&amp;K Passenger Fare &amp; Route Reference ({verifiedTariffCount}/11 Verified)</span>
-          </div>
+          <p className="text-center sm:text-left text-[11px] text-[#4a6d65] border-t border-[#e5ece3] pt-3">
+            SAFAR is an independent civic project. It is not operated by the Government of Jammu and Kashmir. Fare information is published only after source verification.
+          </p>
         </div>
       </footer>
 

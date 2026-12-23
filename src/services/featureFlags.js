@@ -11,6 +11,7 @@ export const FEATURE_FLAGS = Object.freeze({
   legalAiAssistant: false,
   liveGpsTracking: false,
   stageExplorer: false,
+  adminReconciliation: false,
   sampleRecentEstimates: true
 });
 

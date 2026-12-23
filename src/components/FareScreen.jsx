@@ -28,7 +28,7 @@ export default function FareScreen({
   popularLocations, chosenVehicle, eligibleVehicles, setVehicle, getVehicleQuote,
   currentRouteProfile, userRegionOverride, setUserRegionOverride, contextAlerts,
   fareParts, displayFare, fareState, priceMode, setPriceMode, handleShare,
-  setShowConductorSlip, hasRoute, matchedCorridor, showToast,
+  setShowConductorSlip, hasRoute, matchedCorridor, corridors = [], loadRoute, showToast,
 }) {
   const provenance = fareParts?.provenance ?? null;
   const verified =
@@ -39,11 +39,13 @@ export default function FareScreen({
   const isTariffWholeVehicle = provenance?.chargeBasis === "whole_vehicle";
 
   const status = !hasRoute
-    ? "Choose where you board and where you get off."
+    ? "Select a priority corridor or enter your route."
+    : !matchedCorridor && !distance
+    ? "Not covered yet — route distance and applicable order are not verified."
     : fareState === "RESTRICTED"
     ? "This vehicle type is not listed for this route."
     : fareState === "ROUTE_UNRESOLVED"
-    ? "Enter the road distance to continue."
+    ? "Not covered yet — no verified road distance for this route."
     : "Fare not yet verified.";
 
   const advisories = [
@@ -87,23 +89,62 @@ export default function FareScreen({
             </button>
           </div>
           {hasRoute && (
-            <label className="block text-sm font-semibold text-safar-darker">
-              Road distance (km)
-              <input
-                className={`${field} mt-1`}
-                type="number"
-                min="0.1"
-                step="0.1"
-                inputMode="decimal"
-                value={distance}
-                onChange={(e) => setDistance(e.target.value)}
-              />
-              <span className="mt-1 block font-normal text-safar-sage">
-                {isRouteDistanceVerified
-                  ? "Verified corridor distance."
-                  : "Distance not verified."}
-              </span>
-            </label>
+            <details className="rounded-lg border border-safar-border bg-safar-card p-3">
+              <summary className="min-h-11 cursor-pointer text-sm font-semibold text-safar-darker">
+                Estimate with your own distance (not an official fare)
+              </summary>
+              <label className="mt-2 block text-sm font-semibold text-safar-darker">
+                Road distance (km)
+                <input
+                  className={`${field} mt-1`}
+                  type="number"
+                  min="0.1"
+                  step="0.1"
+                  inputMode="decimal"
+                  value={distance}
+                  onChange={(e) => setDistance(e.target.value)}
+                />
+                <span className="mt-1 block font-normal text-safar-sage">
+                  {isRouteDistanceVerified
+                    ? "Verified corridor distance."
+                    : "Distance not verified — estimate only."}
+                </span>
+              </label>
+            </details>
+          )}
+          {!hasRoute && corridors.length > 0 && (
+            <section aria-label="Priority corridors" className="space-y-2 pt-2">
+              <h2 className="text-base font-bold text-safar-darker">
+                Priority Corridors ({corridors.length})
+              </h2>
+              <p className="text-sm text-safar-sage">
+                Select a corridor to inspect status. Distances and fares are currently awaiting official source verification.
+              </p>
+              <div className="grid gap-2 sm:grid-cols-2">
+                {corridors.map((c) => (
+                  <button
+                    key={c.id}
+                    type="button"
+                    onClick={() => {
+                      if (typeof loadRoute === "function") {
+                        loadRoute(c.origin, c.destination);
+                      } else {
+                        handleFromChange(c.origin);
+                        handleToChange(c.destination);
+                      }
+                    }}
+                    className={`${button} flex flex-col items-start border border-safar-borderStrong bg-white text-left hover:bg-safar-sidebar`}
+                  >
+                    <span className="font-semibold text-safar-darker">
+                      {c.origin} → {c.destination}
+                    </span>
+                    <span className="text-xs font-normal text-safar-sage">
+                      {c.verified ? `${c.roadNetworkDistance} km (verified)` : "Pending verification"}
+                    </span>
+                  </button>
+                ))}
+              </div>
+            </section>
           )}
           {hasRoute && currentRouteProfile?.isAmbiguous && (
             <label className="block text-sm font-semibold">
