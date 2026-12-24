@@ -705,15 +705,20 @@ export function SUVTaxiIllustration({ className = "w-full h-full" }) {
 export default function VehicleIllustration({ vehicleKey, className = "w-full h-full" }) {
   const [imgError, setImgError] = React.useState(false);
 
+  React.useEffect(() => {
+    setImgError(false);
+  }, [vehicleKey]);
+
   const base = (typeof import.meta !== "undefined" && import.meta.env && import.meta.env.BASE_URL) || "/";
   const normalizedBase = base.endsWith("/") ? base : `${base}/`;
+  const readableName = VEHICLE_VISUAL_META[vehicleKey]?.name || vehicleKey;
 
   // Standalone vector asset from /vehicles/${vehicleKey}.svg
   if (!imgError) {
     return (
       <img
         src={`${normalizedBase}vehicles/${vehicleKey}.svg`}
-        alt={vehicleKey}
+        alt={readableName}
         className={className}
         loading="lazy"
         onError={() => setImgError(true)}

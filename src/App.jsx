@@ -1237,11 +1237,11 @@ export default function App() {
             <button
               id="helpModalTriggerBtn"
               onClick={() => setShowHelpModal((prev) => !prev)}
-              className="flex items-center gap-1.5 px-3 py-2 text-xs font-semibold rounded-xl text-[#345657] bg-[#f0f4ee] hover:bg-[#e4ece2] border border-[#dce5dc] transition cursor-pointer shadow-xs"
+              className="flex items-center gap-1.5 px-3 py-2 text-xs font-semibold rounded-xl text-[#345657] bg-[#f0f4ee] hover:bg-[#e4ece2] border border-[#dce5dc] transition cursor-pointer shadow-sm"
               title="SAFAR Help, Passenger Information & Verified Contacts"
             >
               <CircleHelp size={16} className="text-[#a94f27]" />
-              <span className="hidden xs:inline">Help &amp; Contacts</span>
+              <span className="hidden sm:inline">Help &amp; Contacts</span>
             </button>
           </div>
         </div>
@@ -1259,7 +1259,7 @@ export default function App() {
       {mobileNavOpen && (
         <div className="fixed inset-0 z-50 lg:hidden flex">
           <div
-            className="fixed inset-0 bg-black/40 backdrop-blur-xs transition-opacity"
+            className="fixed inset-0 bg-black/40 backdrop-blur-sm transition-opacity"
             onClick={() => setMobileNavOpen(false)}
           />
           <div className="relative w-72 max-w-full bg-[#fbfcf8] h-full shadow-2xl p-5 flex flex-col z-10">
@@ -1332,6 +1332,7 @@ export default function App() {
             setVehicle={setVehicle}
             getVehicleQuote={getVehicleQuote}
             currentRouteProfile={currentRouteProfile}
+            currentRouteMeta={currentRouteMeta}
             userRegionOverride={userRegionOverride}
             setUserRegionOverride={setUserRegionOverride}
             contextAlerts={contextAlerts}
@@ -1347,6 +1348,7 @@ export default function App() {
             corridors={corridorsData}
             loadRoute={loadRoute}
             showToast={showToast}
+            onOpenFleetGuide={() => setShowFleetGuide(true)}
           />
         )}
 
@@ -1466,12 +1468,12 @@ export default function App() {
 
       {/* Vehicle Fleet & Recognition Guide Modal */}
       {showFleetGuide && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/60 backdrop-blur-xs animate-in fade-in duration-200">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/60 backdrop-blur-sm animate-in fade-in duration-200">
           <div className="bg-[#fbfcf8] border border-[#dce5dc] rounded-3xl max-w-4xl w-full max-h-[90vh] shadow-2xl flex flex-col overflow-hidden animate-in zoom-in-95 duration-200">
             {/* Modal Header */}
             <div className="p-5 sm:p-6 border-b border-[#e2eae0] flex items-center justify-between bg-gradient-to-r from-[#edf3eb] to-[#f6f9f5]">
               <div className="flex items-center gap-3">
-                <div className="w-11 h-11 rounded-2xl bg-[#234b4c] text-[#f2bd70] flex items-center justify-center shadow-xs">
+                <div className="w-11 h-11 rounded-2xl bg-[#234b4c] text-[#f2bd70] flex items-center justify-center shadow-sm">
                   <BusFront size={22} />
                 </div>
                 <div>
@@ -1509,7 +1511,7 @@ export default function App() {
                       className={`p-4 rounded-2xl border-2 transition flex flex-col justify-between ${isInspected
                         ? "bg-[#f4f8f4] border-[#234b4c] shadow-md ring-2 ring-[#234b4c]/15"
                         : isSelected
-                          ? "bg-[#f9faf7] border-[#74a181] shadow-xs"
+                          ? "bg-[#f9faf7] border-[#74a181] shadow-sm"
                           : "bg-[#ffffff] border-[#e2eae0] hover:border-[#adc9b2]"
                         }`}
                     >
@@ -1518,7 +1520,7 @@ export default function App() {
                         <div className="w-full h-32 rounded-xl bg-gradient-to-b from-[#f3f7f1] to-[#e4ece2] border border-[#d8e4d8] flex items-center justify-center p-3 relative overflow-hidden group">
                           <VehicleIllustration vehicleKey={v.key} className="w-full h-full object-contain filter drop-shadow-sm transform group-hover:scale-105 transition-transform duration-300" />
                           <div className="absolute top-2 left-2 flex items-center gap-1">
-                            <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-[#234b4c] text-[#f4f6ed] shadow-xs">
+                            <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-[#234b4c] text-[#f4f6ed] shadow-sm">
                               {v.badge}
                             </span>
                             <span className="text-[10px] font-medium px-2 py-0.5 rounded-md bg-white/90 text-[#3f6e5b] border border-[#d2e4d4]">
@@ -1526,7 +1528,7 @@ export default function App() {
                             </span>
                           </div>
                           <div className="absolute top-2 right-2">
-                            <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-amber-50 text-amber-800 border border-amber-200 shadow-xs">
+                            <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-amber-50 text-amber-800 border border-amber-200 shadow-sm">
                               {syncState.tariffs?.[v.key]?.verificationStatus || "needs_review"}
                             </span>
                           </div>
@@ -1577,7 +1579,7 @@ export default function App() {
                             showToast(`Selected ${v.label} for calculation`);
                           }}
                           className={`px-3 py-1.5 rounded-xl text-xs font-bold transition flex items-center gap-1 ${isSelected
-                            ? "bg-[#234b4c] text-[#f4f6ed] shadow-xs"
+                            ? "bg-[#234b4c] text-[#f4f6ed] shadow-sm"
                             : "bg-[#edf3eb] text-[#234b4c] hover:bg-[#dfebe0]"
                             }`}
                         >
@@ -1613,7 +1615,7 @@ export default function App() {
 
       {/* "How Safar Works" Help Modal */}
       {showHelpModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-xs animate-in fade-in duration-150">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-sm animate-in fade-in duration-150">
           <div className="bg-[#fbfcf8] border border-[#dce5dc] rounded-3xl p-6 sm:p-8 max-w-lg w-full shadow-2xl relative">
             <button
               onClick={() => setShowHelpModal(false)}
