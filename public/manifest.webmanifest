@@ -1,0 +1,26 @@
+{
+  "name": "SAFAR — J&K Passenger Fare & Route Reference",
+  "short_name": "SAFAR J&K",
+  "description": "Independent civic passenger fare-information and route-reference guide for Jammu & Kashmir.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#f5f6f1",
+  "theme_color": "#234b4c",
+  "categories": ["travel", "navigation", "utilities"],
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
